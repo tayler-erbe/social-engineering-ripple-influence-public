@@ -1,0 +1,760 @@
+<title>Model Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an atlas plate. Text on the left like a plate's commentary, the instrument on the right in a double-ruled frame; one column on phones. */
+:root{
+  --paper:#F3ECDD;   /* ivory page */
+  --panel:#F8F3E8;   /* instrument face */
+  --ink:#1E1A16;     /* warm near-black */
+  --muted:#5F5447;   /* secondary ink */
+  --rule:#B3A588;    /* engraved rules */
+  --grid:#E1D7C3;    /* faint graticule */
+  --accent:#24506A;  /* Prussian blue: the one accent */
+  --pos:#24506A;     /* moves with the field / +1 */
+  --neg:#9A3A25;     /* moves against / -1 (madder) */
+  --c1:#24506A;--c2:#9A3A25;--c3:#4E6A2E;--c4:#5D4A8A;--c5:#8A5A2B;--c6:#2E7770;
+  --serif:"EB Garamond",Garamond,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1B1916;--panel:#221F1B;--ink:#E9E0CE;--muted:#A99D88;--rule:#4F473C;--grid:#2E2A24;
+  --accent:#8FB9CF;--pos:#8FB9CF;--neg:#E08B6E;
+  --c1:#8FB9CF;--c2:#E08B6E;--c3:#A8C27C;--c4:#B9A5E2;--c5:#D99BAF;--c6:#7EC5BC;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1B1916;--panel:#221F1B;--ink:#E9E0CE;--muted:#A99D88;--rule:#4F473C;--grid:#2E2A24;
+  --accent:#8FB9CF;--pos:#8FB9CF;--neg:#E08B6E;
+  --c1:#8FB9CF;--c2:#E08B6E;--c3:#A8C27C;--c4:#B9A5E2;--c5:#D99BAF;--c6:#7EC5BC;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.125rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 64px}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px;padding-bottom:12px;border-bottom:3px double var(--rule)}
+.brand{color:var(--ink);text-decoration:none;display:block}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0}
+.brand-name{font-size:clamp(2.3rem,5.6vw,3.7rem);line-height:1;font-weight:500;letter-spacing:-.01em;margin:6px 0 0}
+.brand-name i{font-weight:400;color:var(--accent)}
+.mast-note{font-family:var(--mono);font-size:.7rem;color:var(--muted);line-height:1.5;font-variant-numeric:tabular-nums}
+.crumbs{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-family:var(--mono);font-size:.74rem;padding:10px 0;border-bottom:1px solid var(--grid)}
+.crumbs .pn{display:flex;gap:18px;flex-wrap:wrap}
+h2{font-weight:500;font-size:clamp(1.9rem,4.2vw,2.8rem);line-height:1.08;margin:.25em 0 0;text-wrap:balance;letter-spacing:-.005em}
+h3{font-family:var(--mono);font-weight:500;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 .55em}
+.plate-head{padding-top:22px}
+.plate-grid{display:grid;gap:24px 44px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:"what inst" "math inst" "evid inst" "learn inst";grid-template-rows:auto auto auto 1fr;margin-top:20px}
+.what{grid-area:what}.math{grid-area:math}.evid{grid-area:evid}.learn{grid-area:learn}.inst{grid-area:inst}
+@media (max-width:900px){.plate-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"what" "math" "inst" "evid" "learn";grid-template-rows:none}}
+.txt{min-width:0}
+.txt p{margin:0 0 .7em;max-width:62ch}
+.learn p{font-style:italic}
+.formula{font-family:var(--mono);font-size:.78rem;line-height:1.7;background:var(--panel);border:1px solid var(--rule);padding:12px 14px;margin:0;overflow-x:auto;white-space:pre;color:var(--ink);font-variant-numeric:tabular-nums}
+.inst{align-self:start;background:var(--panel);border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:4px;margin:5px;padding:14px;min-width:0;display:grid;gap:14px}
+.inst-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.inst-top .clock{letter-spacing:.04em;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums}
+.status{display:inline-block;margin-left:10px;padding:1px 7px;border:1px solid var(--rule);border-radius:9px;letter-spacing:.08em}
+.status.on{border-color:var(--accent);color:var(--accent)}
+.figs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.figs figure{margin:0;min-width:0}
+.figs figure.wide{grid-column:1/-1}
+.figs canvas{display:block;width:100%;max-width:100%;border:1px solid var(--grid);background:var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:3px 14px;font-family:var(--mono);font-size:.66rem;line-height:1.5;color:var(--muted);margin-top:6px}
+.lg{white-space:nowrap}
+.sw{display:inline-block;vertical-align:middle;margin-right:6px;width:16px;height:0;border-top:2px solid currentColor}
+.sw.dash{border-top-style:dashed}
+.sw.dot{width:9px;height:9px;border:0;border-radius:50%;background:currentColor}
+.sw.ring{width:9px;height:9px;border:1.5px solid currentColor;border-radius:50%}
+.sw.dia{width:8px;height:8px;border:0;background:currentColor;transform:rotate(45deg)}
+.sw.area{width:14px;height:9px;border:0;background:currentColor;opacity:.35}
+.ro{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 14px;margin:0;padding-top:12px;border-top:1px solid var(--grid)}
+.ro dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.35}
+.ro dd{margin:3px 0 0;font-family:var(--mono);font-size:.92rem;font-variant-numeric:tabular-nums}
+.ro dd.ok{color:var(--pos)}.ro dd.warn{color:var(--neg)}
+.ctls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px 22px}
+.ctl{min-width:0}
+.ctl-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl label{font-size:.98rem;line-height:1.25}
+output{font-family:var(--mono);font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+select,input[type=number]{font-family:var(--mono);font-size:.82rem;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:5px 6px;border-radius:2px;max-width:100%}
+.ctl select{display:block;width:100%;margin-top:5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--grid)}
+.btn{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--ink);border:1px solid var(--ink);padding:7px 12px;border-radius:2px;cursor:pointer}
+.btn:hover{background:var(--grid)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{opacity:.88;background:var(--ink)}
+.btn.quiet{border-color:var(--rule)}
+.seed{margin-left:auto;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:center}
+.seed input{width:7em}
+.extra{display:grid;gap:12px}
+.extra-btns{display:flex;flex-wrap:wrap;gap:8px}
+.people{display:grid;gap:4px;border-top:1px solid var(--grid);padding-top:10px}
+.prow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em 5.6em;gap:4px 10px;align-items:center;font-size:.95rem}
+.prow.head{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.prow .nm{display:flex;align-items:center;gap:6px}
+.prow .nm span{width:10px;height:10px;border-radius:50%;flex:none}
+.prow input[type=range]{margin:0}
+.prow label.cons{font-family:var(--mono);font-size:.7rem;display:flex;gap:4px;align-items:center;color:var(--muted)}
+.prow input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.evs{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.evs li{font-family:var(--mono);font-size:.7rem;border:1px solid var(--rule);padding:3px 4px 3px 8px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.evs button{font-family:var(--mono);font-size:.7rem;background:transparent;color:var(--muted);border:1px solid transparent;cursor:pointer;padding:0 5px;line-height:1.4}
+.evs button:hover{color:var(--neg);border-color:var(--rule)}
+.note{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:0}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;margin-top:26px;align-items:start}
+@media (max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro p{margin:0 0 .8em;max-width:62ch}
+.lede{font-size:1.32rem;line-height:1.45}
+.hero{margin:0}
+.hero canvas{display:block;width:100%;aspect-ratio:2.4;border:1px solid var(--rule);background:var(--panel)}
+.hero figcaption{font-family:var(--mono);font-size:.66rem;color:var(--muted);margin-top:6px;line-height:1.5}
+.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:30px 48px;margin-top:34px}
+.group h3{font-size:.72rem;margin-bottom:8px}
+.group h3 b{color:var(--ink);font-weight:500}
+.group ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.group li a{display:grid;grid-template-columns:3em minmax(0,1fr);gap:1px 10px;padding:10px 2px;border-bottom:1px solid var(--grid);color:var(--ink);text-decoration:none}
+.group li a:hover .t{color:var(--accent)}
+.num{font-family:var(--mono);font-size:.72rem;color:var(--muted);padding-top:.4em;font-variant-numeric:tabular-nums}
+.t{font-size:1.18rem;line-height:1.25}
+.d{grid-column:2;font-size:.95rem;color:var(--muted);line-height:1.4}
+.closing-link{margin-top:30px;padding-top:14px;border-top:3px double var(--rule);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.closing-link a{font-size:1.3rem}
+.points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 44px;margin-top:26px}
+.point h3{font-family:var(--serif);font-size:1.45rem;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:500;margin:0 0 .3em}
+.point p{margin:0 0 .5em;max-width:58ch}
+.point .refs{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.foot{margin-top:46px;padding-top:12px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:.68rem;color:var(--muted);line-height:1.6}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:34px;padding-top:12px;border-top:3px double var(--rule);font-family:var(--mono);font-size:.76rem}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="#overview" id="home-link">
+      <p class="eyebrow">Skyrule &middot; instruments for one sky</p>
+      <p class="brand-name">Model <i>Lab</i></p>
+    </a>
+    <div class="mast-note">13 plates &middot; seeded, reproducible<br>every person here is simulated</div>
+  </header>
+
+  <main id="views">
+    <section class="view" id="view-overview" aria-labelledby="ov-title">
+      <div class="intro">
+        <div>
+          <h2 id="ov-title">One sky, each person moved in their own direction</h2>
+          <p class="lede" style="margin-top:.6em">Physics and psychology already have models for a shared outside pressure that people answer differently, each with their own sign and size. This lab lets you run them.</p>
+          <p>Every plate explains a model in plain words, gives its maths, runs it live, and says how well it holds up. You can change the settings and watch what the model predicts. The seed makes each run repeatable: the same seed and settings give the same result.</p>
+          <p>Everyone in these simulations is invented. The purpose is understanding and anticipation: seeing how a group might move under the same sky, never steering a real one.</p>
+        </div>
+        <figure class="hero">
+          <canvas id="hero-cv" aria-label="Twelve or more dials under one moving sky line; some turn with it, some against it"></canvas>
+          <figcaption>Each dial is a simulated person under the same sky h(t). Blue needles turn with it and red needles turn against it, each by its own amount.</figcaption>
+        </figure>
+      </div>
+      <div class="index" id="index"></div>
+      <div class="closing-link"><span class="eyebrow">Conclusions</span><a href="#closing">What this means for Skyrule</a></div>
+    </section>
+
+    <section class="view" id="view-closing" hidden aria-labelledby="cl-title">
+      <nav class="crumbs" aria-label="Plate navigation"><a href="#overview">&larr; Index of plates</a><span class="pn"><a href="#prediction-limits">&larr; Plate XIII</a></span></nav>
+      <div class="plate-head">
+        <p class="eyebrow">Conclusions</p>
+        <h2 id="cl-title">What this means for Skyrule</h2>
+      </div>
+      <div class="points">
+        <div class="point"><h3>Groups are more predictable than individuals</h3><p>Every plate that averages over many simulated people gives a stable shape: the share above a threshold, the coherence of a circle, the average cascade. Any one person stays noisy. Skyrule's strongest statements should be about days and groups, with a person's line shown as a range.</p><p class="refs">Plates I, II, V, XIII</p></div>
+        <div class="point"><h3>Expect small effects</h3><p>Where real field data exist, effects on behaviour are a few percentage points or less: nudges in nudge units, matched ads, emotional contagion. Published averages run high because of selective publication. Skyrule should plan with small numbers and be pleased by them.</p><p class="refs">Plates VIII, IX, X, XII</p></div>
+        <div class="point"><h3>Response direction must be measured, not assumed</h3><p>The same field moves people in opposite directions in the random-field model, the orchid and dandelion model and the uplift buckets. Sign is a property of the person. Skyrule's per-person susceptibility should be estimated from data, with enough people per kind to tell signal from noise.</p><p class="refs">Plates I, III, IV, VII</p></div>
+        <div class="point"><h3>Anticipate, don't steer</h3><p>Influence and uplift maths exist to push people. Skyrule uses the same tools in reverse: to see who a sky event may touch first so they can prepare. The engine keeps its stability check, and nothing in the product picks targets or seeds.</p><p class="refs">Plates III, VII, XI</p></div>
+        <div class="point"><h3>Trust and consent are the asset</h3><p>The emotional-contagion study showed how quickly an effect that is real but tiny can cost a platform its users' trust. In Skyrule's model, a person who has not consented receives no coupling from others. That rule is structural, and it is part of what the product sells.</p><p class="refs">Plates III, X</p></div>
+      </div>
+      <nav class="pager" aria-label="Pages"><a href="#prediction-limits">&larr; Plate XIII &middot; Prediction limits</a><a href="#overview">Index of plates &rarr;</a></nav>
+    </section>
+  </main>
+
+  <footer class="foot">Model Lab. All people, groups and networks on these plates are simulated from a seeded random number generator. Citations are given as author and year; figures marked "roughly" are approximate. Nothing here describes or targets real people.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+var ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];
+var GROUPS={A:'Physics of a network under a field',B:'Psychology of differing reactions',C:'Targeting and influence',D:'How reliable is any of this'};
+
+/* ---------- utilities ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){var u=0;while(u===0)u=r();var v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function mean(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return a.length?s/a.length:NaN;}
+function minus(s){return String(s).replace(/^-/,'−');}
+function f2(v){return minus((+v).toFixed(2));}
+function f1(v){return minus((+v).toFixed(1));}
+function sgn2(v){return (v>0?'+':'')+f2(v);}
+function pct(v){return Math.round(v*100)+'%';}
+function pct1(v){return isFinite(v)?minus((v*100).toFixed(1))+'%':'–';}
+function r2s(v){var e=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/e)*e;}
+function fmtN(v){return isFinite(v)?Math.round(v).toLocaleString('en-US'):'–';}
+function compact(v){var a=Math.abs(v);if(a>=1e6)return minus(+(v/1e6).toFixed(a>=1e7?0:1)+'M');if(a>=1e4)return minus(+(v/1e3).toFixed(0)+'k');return null;}
+function binom(rng,n,p){var mu=n*p;if(mu<30){var L=Math.exp(-mu),k=0,q=1;do{k++;q*=rng();}while(q>L);return Math.min(n,k-1);}return clamp(Math.round(mu+Math.sqrt(mu*(1-p))*gauss(rng)),0,n);}
+function niceTicks(a,b,n){var lo=Math.min(a,b),hi=Math.max(a,b),span=hi-lo;if(!(span>0))return[lo];var raw=span/Math.max(1,n),mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;var st=(f<1.5?1:f<3?2:f<7?5:10)*mag,out=[];for(var v=Math.ceil(lo/st-1e-9)*st;v<=hi+st*1e-9;v+=st)out.push(+v.toFixed(10));return out;}
+function autoFmt(t){var st=t.length>1?Math.abs(t[1]-t[0]):1;var d=st>=1?0:Math.min(4,Math.ceil(-Math.log10(st)-1e-9));return function(v){var c=compact(v);return c!==null?c:minus(v.toFixed(d));};}
+function tokens(){var s=getComputedStyle(document.documentElement);function g(n){return s.getPropertyValue('--'+n).trim();}
+  return{panel:g('panel'),paper:g('paper'),ink:g('ink'),muted:g('muted'),rule:g('rule'),grid:g('grid'),pos:g('pos'),neg:g('neg'),accent:g('accent'),c:[g('c1'),g('c2'),g('c3'),g('c4'),g('c5'),g('c6')],mono:g('mono')||'monospace'};}
+function solve(A,b){var n=b.length,M=[],c,r,k;for(r=0;r<n;r++){M.push(A[r].slice(0,n).concat([b[r]]));}
+  for(c=0;c<n;c++){var piv=c;for(r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;var tmp=M[c];M[c]=M[piv];M[piv]=tmp;var d=M[c][c]||1e-12;
+    for(r=c+1;r<n;r++){var f=M[r][c]/d;if(f)for(k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+  var x=new Array(n).fill(0);for(r=n-1;r>=0;r--){var s=M[r][n];for(k=r+1;k<n;k++)s-=M[r][k]*x[k];x[r]=s/(M[r][r]||1e-12);}return x;}
+
+/* ---------- shared plotting helper ---------- */
+function Plot(cv){this.cv=cv;this.ctx=cv.getContext('2d');}
+Plot.prototype.begin=function(){var cv=this.cv,w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,3);
+  var W=Math.max(1,Math.round(w*dpr)),H=Math.max(1,Math.round(h*dpr));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  this.w=w;this.h=h;var c=this.ctx;c.setTransform(dpr,0,0,dpr,0,0);this.k=tokens();c.clearRect(0,0,w,h);c.fillStyle=this.k.panel;c.fillRect(0,0,w,h);return w>0&&h>0;};
+Plot.prototype.font=function(sz,wt){return (wt||400)+' '+sz+'px '+this.k.mono;};
+Plot.prototype.frame=function(x0,x1,y0,y1,o){o=o||{};var c=this.ctx,k=this.k,self=this;
+  var L=o.left!=null?o.left:48,R=o.right!=null?o.right:14,T=o.top!=null?o.top:14,B=o.bottom!=null?o.bottom:38;
+  this.px0=L;this.px1=this.w-R;this.py0=T;this.py1=this.h-B;
+  this.X=function(v){return L+(v-x0)/(x1-x0)*(self.px1-L);};
+  if(o.ylog){var l0=Math.log10(y0),l1=Math.log10(y1);this.Y=function(v){return self.py1-(Math.log10(v)-l0)/(l1-l0)*(self.py1-T);};}
+  else this.Y=function(v){return self.py1-(v-y0)/(y1-y0)*(self.py1-T);};
+  var xt=o.xt||niceTicks(x0,x1,Math.max(2,Math.round((this.px1-L)/80)));
+  var yt=o.yt||niceTicks(y0,y1,Math.max(2,Math.round((this.py1-T)/46)));
+  c.lineWidth=1;c.strokeStyle=k.grid;c.beginPath();
+  xt.forEach(function(v){var x=Math.round(self.X(v))+.5;c.moveTo(x,T);c.lineTo(x,self.py1);});
+  yt.forEach(function(v){var y=Math.round(self.Y(v))+.5;c.moveTo(L,y);c.lineTo(self.px1,y);});c.stroke();
+  c.strokeStyle=k.rule;c.beginPath();c.moveTo(L+.5,T);c.lineTo(L+.5,this.py1+.5);c.lineTo(this.px1,this.py1+.5);c.stroke();
+  c.fillStyle=k.muted;c.font=this.font(10);
+  var xf=o.xfmt||autoFmt(xt),yf=o.yfmt||autoFmt(yt);
+  c.textAlign='center';c.textBaseline='top';xt.forEach(function(v){c.fillText(xf(v),self.X(v),self.py1+5);});
+  c.textAlign='right';c.textBaseline='middle';yt.forEach(function(v){c.fillText(yf(v),L-6,self.Y(v));});
+  c.fillStyle=k.ink;c.font=this.font(10.5,500);
+  if(o.xl){c.textAlign='center';c.textBaseline='bottom';c.fillText(o.xl,(L+this.px1)/2,this.h-4);}
+  if(o.yl){c.save();c.translate(11,(T+this.py1)/2);c.rotate(-Math.PI/2);c.textAlign='center';c.textBaseline='middle';c.fillText(o.yl,0,0);c.restore();}
+};
+Plot.prototype.clip=function(){var c=this.ctx;c.save();c.beginPath();c.rect(this.px0,this.py0-2,this.px1-this.px0+1,this.py1-this.py0+4);c.clip();};
+Plot.prototype.unclip=function(){this.ctx.restore();};
+Plot.prototype.line=function(P,col,lw,dash,alpha){var c=this.ctx;if(P.length<2)return;c.save();c.globalAlpha=alpha==null?1:alpha;c.strokeStyle=col;c.lineWidth=lw||1.6;c.lineJoin='round';if(dash)c.setLineDash(dash);c.beginPath();var first=true;
+  for(var i=0;i<P.length;i++){var y=P[i][1];if(!isFinite(y)){first=true;continue;}var X=this.X(P[i][0]),Y=this.Y(y);if(first){c.moveTo(X,Y);first=false;}else c.lineTo(X,Y);}c.stroke();c.restore();};
+Plot.prototype.dots=function(P,col,r,hollow,alpha){var c=this.ctx;c.save();c.globalAlpha=alpha==null?1:alpha;c.fillStyle=col;c.strokeStyle=col;c.lineWidth=1;
+  for(var i=0;i<P.length;i++){c.beginPath();c.arc(this.X(P[i][0]),this.Y(P[i][1]),r||2.5,0,6.2832);if(hollow)c.stroke();else c.fill();}c.restore();};
+Plot.prototype.band=function(P,col,alpha){if(P.length<2)return;var c=this.ctx,i;c.save();c.globalAlpha=alpha==null?.2:alpha;c.fillStyle=col;c.beginPath();
+  for(i=0;i<P.length;i++){var X=this.X(P[i][0]),Y=this.Y(P[i][2]);if(i===0)c.moveTo(X,Y);else c.lineTo(X,Y);}
+  for(i=P.length-1;i>=0;i--)c.lineTo(this.X(P[i][0]),this.Y(P[i][1]));c.closePath();c.fill();c.restore();};
+Plot.prototype.hl=function(v,col,dash,lw){var c=this.ctx,y=this.Y(v);c.save();c.strokeStyle=col;c.lineWidth=lw||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(this.px0,y);c.lineTo(this.px1,y);c.stroke();c.restore();};
+Plot.prototype.vl=function(v,col,dash,lw){var c=this.ctx,x=this.X(v);c.save();c.strokeStyle=col;c.lineWidth=lw||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x,this.py0);c.lineTo(x,this.py1);c.stroke();c.restore();};
+Plot.prototype.txt=function(s,x,y,o){o=o||{};var c=this.ctx;c.save();c.fillStyle=o.col||this.k.ink;c.font=this.font(o.size||10.5,o.wt||400);c.textAlign=o.align||'left';c.textBaseline=o.base||'middle';
+  if(o.halo){c.lineWidth=3;c.strokeStyle=this.k.panel;c.lineJoin='round';c.strokeText(s,x,y);}c.fillText(s,x,y);c.restore();};
+function arrow(c,x1,y1,x2,y2,r1,r2,col,lw,head,off){var dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,ox=-uy*(off||0),oy=ux*(off||0);
+  var sx=x1+ux*r1+ox,sy=y1+uy*r1+oy,ex=x2-ux*r2+ox,ey=y2-uy*r2+oy;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(sx,sy);c.lineTo(ex-ux*head*.7,ey-uy*head*.7);c.stroke();
+  c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-ux*head-uy*head*.5,ey-uy*head+ux*head*.5);c.lineTo(ex-ux*head+uy*head*.5,ey-uy*head-ux*head*.5);c.closePath();c.fill();}
+/* random geometric small-world graph in the unit square */
+function makeGraph(rng,N,deg){var P=[],i,j;for(i=0;i<N;i++)P.push({x:.05+.9*rng(),y:.06+.88*rng()});var k=Math.max(1,Math.round(deg*.62));var S=[];for(i=0;i<N;i++)S.push(new Set());
+  for(i=0;i<N;i++){var ds=[];for(j=0;j<N;j++)if(j!==i){var dx=P[i].x-P[j].x,dy=P[i].y-P[j].y;ds.push([dx*dx+dy*dy,j]);}ds.sort(function(a,b){return a[0]-b[0];});
+    for(var t=0;t<k;t++){S[i].add(ds[t][1]);S[ds[t][1]].add(i);}}
+  for(i=0;i<N;i++)if(rng()<.04){j=Math.floor(rng()*N);if(j!==i){S[i].add(j);S[j].add(i);}}
+  var adj=S.map(function(s){return Array.from(s);}),E=[];for(i=0;i<N;i++)adj[i].forEach(function(j){if(j>i)E.push([i,j]);});
+  return{P:P,adj:adj,E:E,meanDeg:2*E.length/N};}
+function netXY(pl,P,pad){pad=pad||14;return P.map(function(p){return[pad+p.x*(pl.w-2*pad),pad+p.y*(pl.h-2*pad)];});}
+function drawEdges(pl,XY,E,col,alpha,lw){var c=pl.ctx;c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=lw||1;c.beginPath();E.forEach(function(e){c.moveTo(XY[e[0]][0],XY[e[0]][1]);c.lineTo(XY[e[1]][0],XY[e[1]][1]);});c.stroke();c.restore();}
+
+/* ---------- model registry and framework ---------- */
+var MODELS=[];function def(m){MODELS.push(m);}
+
+/* I. Random-field Ising */
+def({id:'ising',group:'A',title:'Random-field Ising model',short:'Spins on a grid under one field; each turns with its own sign and size.',
+ what:'<p>Each cell is a person in one of two states, +1 or −1. One outside field h(t) acts on everyone, but each person has their own susceptibility χ: some turn with the field, some turn against it, some barely respond. Neighbours also pull each other toward agreement (the coupling J), and temperature adds random noise.</p><p>Pulse the field and watch the two kinds of people move in opposite directions at the same moment.</p>',
+ math:'P(sᵢ → +1) = 1 / (1 + exp(−2·Hᵢ / T))\nHᵢ = J · Σⱼ∈nbr(i) sⱼ  +  χᵢ · h(t)\nχᵢ = ±|χᵢ|,  |χᵢ| ~ lognormal(spread)\nsign drawn from the composition (share against)',
+ evid:'<p>The random-field Ising model is one of the best-studied models in statistical physics (Imry &amp; Ma 1975). Sethna and colleagues (1993, 2001) showed that it reproduces hysteresis and bursts of change of every size, which match real magnets.</p><p>In social science it is mostly used as an analogy. Michard &amp; Bouchaud (2005) fitted a related model to patterns such as falling birth rates and mobile-phone uptake, with qualitative success. It explains the shape of group change, such as sudden jumps and lag, better than it predicts any one person.</p>',
+ learn:'<p>The same sky can move two people in opposite directions without contradiction: the sign belongs to the person. Coupling makes groups shift together, so a group can change more sharply than any one chart suggests.</p>',
+ controls:[
+  {id:'J',label:'Coupling J (neighbours agree)',min:0,max:1.2,step:.01,value:.3,fmt:f2},
+  {id:'T',label:'Temperature T (noise)',min:.2,max:4,step:.05,value:1.5,fmt:f2},
+  {id:'h',label:'Steady field h',min:-1,max:1,step:.01,value:.25,fmt:f2},
+  {id:'neg',label:'Share who respond against the field',min:0,max:1,step:.01,value:.35,fmt:pct,reset:true},
+  {id:'spread',label:'Spread of response size',min:0,max:1.2,step:.05,value:.5,fmt:f2,reset:true}],
+ actions:[{id:'pulse-up',label:'Pulse field up',fn:function(m){m.pulse+=1;}},{id:'pulse-down',label:'Pulse field down',fn:function(m){m.pulse-=1;}}],
+ canvases:[{key:'grid',ratio:1,label:'Grid of 256 simulated people',legend:[['dot','pos','state +1 (circle: turns with the field)'],['dia','neg','state −1 (diamond: turns against the field)']]},
+  {key:'trace',ratio:.85,label:'Field and group states over time',legend:[['dash','ink','field h(t)'],['line','pos','mean state, with-field people'],['line','neg','mean state, against-field people']]}],
+ spf:1,
+ init:function(m){var L=16,N=L*L;m.L=L;m.s=new Int8Array(N);m.chi=new Float64Array(N);for(var i=0;i<N;i++){m.s[i]=m.rng()<.5?1:-1;var sg=m.rng()<m.p.neg?-1:1,sp=m.p.spread;m.chi[i]=sg*Math.exp(sp*gauss(m.rng)-sp*sp/2);}m.pulse=0;m.hist=[];this.rec(m,0);},
+ heff:function(m){return m.p.h+m.pulse;},
+ rec:function(m,t){var a=0,na=0,b=0,nb=0;for(var i=0;i<m.s.length;i++){if(m.chi[i]>0){a+=m.s[i];na++;}else{b+=m.s[i];nb++;}}m.hist.push([t,this.heff(m),na?a/na:NaN,nb?b/nb:NaN]);if(m.hist.length>240)m.hist.shift();},
+ step:function(m){var L=m.L,N=L*L,J=m.p.J,T=m.p.T,h=this.heff(m),s=m.s;for(var n=0;n<N;n++){var i=Math.floor(m.rng()*N),x=i%L,y=(i/L)|0;
+   var nb=s[((y+L-1)%L)*L+x]+s[((y+1)%L)*L+x]+s[y*L+(x+L-1)%L]+s[y*L+(x+1)%L];var H=J*nb+m.chi[i]*h;s[i]=m.rng()<1/(1+Math.exp(-2*H/T))?1:-1;}
+   m.pulse*=.9;if(Math.abs(m.pulse)<1e-3)m.pulse=0;this.rec(m,m.t+1);},
+ draw:function(m){var g=m.plots.grid,k=g.k,c=g.ctx,L=m.L,sz=Math.min(g.w,g.h)-16,cell=sz/L,ox=(g.w-sz)/2,oy=(g.h-sz)/2;
+   for(var i=0;i<L*L;i++){var x=ox+(i%L+.5)*cell,y=oy+(((i/L)|0)+.5)*cell,r=cell*(.16+.13*Math.min(2,Math.abs(m.chi[i])));c.fillStyle=m.s[i]>0?k.pos:k.neg;c.beginPath();
+     if(m.chi[i]>0)c.arc(x,y,r,0,6.2832);else{c.moveTo(x,y-r*1.15);c.lineTo(x+r*1.15,y);c.lineTo(x,y+r*1.15);c.lineTo(x-r*1.15,y);c.closePath();}c.fill();}
+   var p=m.plots.trace,H=m.hist,t1=Math.max(240,m.t),t0=t1-240;p.frame(t0,t1,-2,2,{xl:'time (sweeps)',yl:'state / field',yt:[-2,-1,0,1,2]});p.clip();p.hl(0,k.rule);
+   p.line(H.map(function(r){return[r[0],r[1]];}),k.ink,1.3,[4,3]);p.line(H.map(function(r){return[r[0],r[2]];}),k.pos,2);p.line(H.map(function(r){return[r[0],r[3]];}),k.neg,2);p.unclip();},
+ read:function(m){var h=this.heff(m),r=m.hist[m.hist.length-1],own=0;for(var i=0;i<m.s.length;i++){if(h!==0&&m.s[i]===Math.sign(m.chi[i]*h))own++;}
+   return[['Field now',sgn2(h)],['With-field mean',f2(r[2])],['Against-field mean',f2(r[3])],['Moved their own way',h===0?'–':pct(own/m.s.length)]];}
+});
+
+/* II. Kuramoto with forcing */
+def({id:'kuramoto',group:'A',title:'Kuramoto oscillators with periodic forcing',short:'Each person keeps their own rhythm; coupling and a planetary cycle pull them into step.',
+ what:'<p>Each dot is a person with their own natural rhythm, a phase that runs round the circle at its own speed (their "natal phase"). Coupling K pulls people toward the group, and a periodic outside drive of strength F and period P (a "planetary cycle") pulls everyone toward the sky\'s phase.</p><p>When the drive\'s period is close to people\'s own rhythms, they lock on. Move the period away and they drift.</p>',
+ math:'dθᵢ/dt = ωᵢ + K·r·sin(ψ − θᵢ) + F·sin(Ωt − θᵢ)\nr·e^{iψ} = (1/N) Σⱼ e^{iθⱼ},   Ω = 2π / P\nωᵢ = (2π/20)·(1 + σ·zᵢ),  zᵢ ~ N(0,1)',
+ evid:'<p>Kuramoto (1975) introduced the model and Strogatz (2000) reviews its reach. It describes real synchrony in fireflies, heart pacemaker cells and applauding audiences (Néda et al. 2000).</p><p>Daylight entrains human body clocks, which is periodic forcing of biological oscillators, and the forced version of the model has been worked out in detail (Childs &amp; Strogatz 2008). Evidence that it describes moods or relationships is thin.</p>',
+ learn:'<p>A cycle in the sky can only entrain people whose own rhythm is close to its period, and only if the pull is strong enough; others drift. That is a testable prediction: alignment should rise near the cycle\'s period, not everywhere.</p>',
+ controls:[{id:'N',label:'People N',min:10,max:120,step:1,value:40,fmt:function(v){return v;},reset:true},
+  {id:'sd',label:'Spread of natural rhythms σ',min:0,max:.8,step:.01,value:.2,fmt:f2,reset:true},
+  {id:'K',label:'Coupling K',min:0,max:2,step:.01,value:.4,fmt:f2},
+  {id:'F',label:'Sky forcing strength F',min:0,max:1.5,step:.01,value:.35,fmt:f2},
+  {id:'period',label:'Sky period P (people average 20)',min:8,max:40,step:.5,value:20,fmt:f1}],
+ canvases:[{key:'circle',ratio:1,label:'Phases on a circle',legend:[['dot','pos','faster than average'],['dot','neg','slower than average'],['line','ink','group coherence arrow r'],['dia','ink','sky phase']]},
+  {key:'trace',ratio:.85,label:'Coherence over time',legend:[['line','pos','coherence r (with each other)'],['line','neg','lock to the sky']]}],
+ spf:2,
+ init:function(m){var N=m.p.N|0;m.w0=2*Math.PI/20;m.om=[];m.th=[];for(var i=0;i<N;i++){m.om.push(m.w0*(1+m.p.sd*gauss(m.rng)));m.th.push(2*Math.PI*m.rng());}m.time=0;m.hist=[];this.rec(m);},
+ order:function(m,shift){var cx=0,sy=0,N=m.th.length;for(var i=0;i<N;i++){cx+=Math.cos(m.th[i]-shift);sy+=Math.sin(m.th[i]-shift);}return[Math.hypot(cx,sy)/N,Math.atan2(sy,cx)];},
+ rec:function(m){var o=this.order(m,0),l=this.order(m,2*Math.PI/m.p.period*m.time);m.hist.push([m.time,o[0],l[0]]);if(m.hist.length>600)m.hist.shift();},
+ step:function(m){var dt=.1,o=this.order(m,0),R=o[0],psi=o[1],ph=2*Math.PI/m.p.period*m.time;for(var i=0;i<m.th.length;i++){var th=m.th[i];m.th[i]=th+dt*(m.om[i]+m.p.K*R*Math.sin(psi-th)+m.p.F*Math.sin(ph-th));}m.time+=dt;this.rec(m);},
+ draw:function(m){var p=m.plots.circle,k=p.k,c=p.ctx,cx=p.w/2,cy=p.h/2,rad=Math.min(p.w,p.h)/2-30,i;
+   c.strokeStyle=k.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,rad,0,6.2832);c.stroke();c.beginPath();c.arc(cx,cy,rad-10,0,6.2832);c.stroke();
+   for(i=0;i<12;i++){var a=i*Math.PI/6;c.beginPath();c.moveTo(cx+Math.cos(a)*(rad-10),cy-Math.sin(a)*(rad-10));c.lineTo(cx+Math.cos(a)*rad,cy-Math.sin(a)*rad);c.stroke();}
+   for(i=0;i<36;i++){var b=i*Math.PI/18;c.beginPath();c.moveTo(cx+Math.cos(b)*(rad-4),cy-Math.sin(b)*(rad-4));c.lineTo(cx+Math.cos(b)*rad,cy-Math.sin(b)*rad);c.stroke();}
+   var ph=2*Math.PI/m.p.period*m.time,sx=cx+Math.cos(ph)*(rad+12),sy=cy-Math.sin(ph)*(rad+12);c.fillStyle=k.ink;c.beginPath();c.moveTo(sx+Math.cos(ph)*7,sy-Math.sin(ph)*7);c.lineTo(sx-Math.sin(ph)*5,sy-Math.cos(ph)*5);c.lineTo(sx-Math.cos(ph)*7,sy+Math.sin(ph)*7);c.lineTo(sx+Math.sin(ph)*5,sy+Math.cos(ph)*5);c.closePath();c.fill();
+   var rr=rad-24;for(i=0;i<m.th.length;i++){c.fillStyle=m.om[i]>=m.w0?k.pos:k.neg;c.globalAlpha=.85;c.beginPath();c.arc(cx+Math.cos(m.th[i])*rr,cy-Math.sin(m.th[i])*rr,4,0,6.2832);c.fill();}c.globalAlpha=1;
+   var o=this.order(m,0);if(o[0]>.02)arrow(c,cx,cy,cx+Math.cos(o[1])*rr*o[0],cy-Math.sin(o[1])*rr*o[0],0,0,k.ink,2,8);
+   c.fillStyle=k.ink;c.beginPath();c.arc(cx,cy,2.5,0,6.2832);c.fill();p.txt('r = '+o[0].toFixed(2),cx,cy+18,{align:'center',col:k.muted,size:10});p.txt('sky',sx,sy+(Math.sin(ph)>0?-14:14),{align:'center',size:9.5,col:k.muted});
+   var q=m.plots.trace,H=m.hist,t1=Math.max(40,m.time),t0=t1-40;q.frame(t0,t1,0,1,{xl:'time',yl:'coherence (0 to 1)',yt:[0,.25,.5,.75,1]});q.clip();
+   q.line(H.map(function(r){return[r[0],r[1]];}),k.pos,2);q.line(H.map(function(r){return[r[0],r[2]];}),k.neg,2);q.unclip();},
+ read:function(m){var r=m.hist[m.hist.length-1];return[['Coherence r',f2(r[1])],['Lock to sky',f2(r[2])],['Own period (mean)','20.0'],['Sky period',f1(m.p.period)]];},
+ clock:function(m){return 'time '+m.time.toFixed(1);}
+});
+
+/* III. Skyrule networked dynamical system */
+var PEOPLE=['Iris','Theo','Mara','Jun','Sol','Edda'];
+var NET_EDGES=[[1,0,.5],[0,1,.5],[2,0,.35],[0,2,.35],[3,1,.3],[1,3,-.25],[4,2,.3],[2,4,.3],[4,5,.25],[5,4,-.3],[5,3,.2],[3,5,.2]];/* [from j, to i, J_ij] */
+var NET_T=160;
+def({id:'skyrule-network',group:'A',title:'Skyrule’s networked dynamical system',short:'Six invented people, their ties and a sky calendar; the model in Skyrule’s own spec.',
+ what:'<p>This is Skyrule\'s own model. Each person\'s state s carries some of yesterday forward (memory a), and moves toward a bounded response to today\'s sky u(t) times their own signed susceptibility, plus the states of the people they are tied to.</p><p>The six people and their ties are invented. A person who has not consented receives no coupling from anyone. The stability readout checks that feedback through the ties cannot run away.</p>',
+ math:'sᵢ,ₜ = a·sᵢ,ₜ₋₁ + (1−a)·tanh( (bᵢ·uₜ + c·Σⱼ Jᵢⱼ sⱼ,ₜ₋₁) / κ )\nJᵢⱼ = 0 for every j if person i has not consented\nstable if  ρ = maxᵢ Σⱼ |c·Jᵢⱼ| / κ  &lt; 1\nuₜ = Σ events  A·sin(π·(t − start)/length)',
+ evid:'<p>This is Skyrule\'s proposal, not an established result. Its parts are standard: the memory term is an exponential moving average, tanh is a bounded response, and the row-sum rule is a sufficient condition for the update to be a contraction, so it cannot run away.</p><p>Whether it predicts anything about real people is what the planned study is for. Until then every weight is provisional.</p>',
+ learn:'<p>Keep the stability check in the engine and refuse weights that break it. Consent is structural: a person who has not agreed is never moved by other people\'s states.</p>',
+ controls:[{id:'a',label:'Memory a',min:0,max:.95,step:.01,value:.6,fmt:f2},
+  {id:'c',label:'Coupling scale c',min:0,max:2,step:.01,value:1,fmt:f2},
+  {id:'kappa',label:'Softness κ',min:.3,max:3,step:.01,value:1,fmt:f2},
+  {id:'evamp',label:'New event strength A',min:-1,max:1,step:.05,value:.8,fmt:sgn2},
+  {id:'evlen',label:'New event length (days)',min:2,max:40,step:1,value:10,fmt:function(v){return v;}}],
+ canvases:[{key:'graph',ratio:.6,wide:true,label:'The group, arrows coloured by direction of influence',legend:[['line','pos','pulls toward +'],['line','neg','pulls toward −'],['dash','rule','blocked: no consent'],['dot','pos','node fill = state']]},
+  {key:'series',ratio:.62,wide:true,label:'Each person’s state over the calendar',legend:[['area','muted','sky input u(t)']].concat(PEOPLE.map(function(n,i){return['line','c'+(i+1),n];}))}],
+ spf:.35,
+ setup:function(m){m.b=[.9,-.6,.5,.8,-.4,.3];m.consent=[true,true,true,true,true,true];m.events=[{start:15,len:12,amp:.9},{start:58,len:20,amp:-.7},{start:105,len:8,amp:1}];},
+ J:function(m){var J=[];for(var i=0;i<6;i++)J.push([0,0,0,0,0,0]);NET_EDGES.forEach(function(e){J[e[1]][e[0]]=e[2];});return J;},
+ sky:function(m,t){var u=0;m.events.forEach(function(e){var x=(t-e.start)/e.len;if(x>0&&x<1)u+=e.amp*Math.sin(Math.PI*x);});return u;},
+ rho:function(m){var J=this.J(m),best=0;for(var i=0;i<6;i++){if(!m.consent[i])continue;var s=0;for(var j=0;j<6;j++)s+=Math.abs(m.p.c*J[i][j]);best=Math.max(best,s/m.p.kappa);}return best;},
+ init:function(m){m.s=[0,0,0,0,0,0];m.hist=[m.s.slice()];},
+ step:function(m){var J=this.J(m),u=this.sky(m,m.t+1),ns=[];for(var i=0;i<6;i++){var inp=m.b[i]*u;if(m.consent[i])for(var j=0;j<6;j++)inp+=m.p.c*J[i][j]*m.s[j];ns.push(m.p.a*m.s[i]+(1-m.p.a)*Math.tanh(inp/m.p.kappa));}
+   m.s=ns;m.hist.push(ns.slice());if(m.t+1>=NET_T)m.done=true;},
+ draw:function(m){var self=this,g=m.plots.graph,k=g.k,c=g.ctx,nr=clamp(g.w/26,12,20),R=Math.min(g.w*.3,(g.h-2*nr-30)/2),cx=g.w/2,cy=g.h/2,pos=[];
+   for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3;pos.push([cx+Math.cos(a)*R*1.12,cy+Math.sin(a)*R,a]);}
+   NET_EDGES.forEach(function(e){var j=e[0],i=e[1],infl=m.p.c*e[2]*m.s[j];c.save();if(!m.consent[i]){c.setLineDash([4,4]);arrow(c,pos[j][0],pos[j][1],pos[i][0],pos[i][1],nr+3,nr+4,k.rule,1,7,4);}
+     else{c.globalAlpha=.35+.65*Math.min(1,Math.abs(infl)*2.5);arrow(c,pos[j][0],pos[j][1],pos[i][0],pos[i][1],nr+3,nr+4,infl>=0?k.pos:k.neg,1+4*Math.min(1,Math.abs(infl)*2),8,4);}c.restore();});
+   for(i=0;i<6;i++){var x=pos[i][0],y=pos[i][1],s=m.s[i];c.fillStyle=k.panel;c.beginPath();c.arc(x,y,nr,0,6.2832);c.fill();c.save();c.globalAlpha=Math.min(1,Math.abs(s))*.85;c.fillStyle=s>=0?k.pos:k.neg;c.beginPath();c.arc(x,y,nr,0,6.2832);c.fill();c.restore();
+     c.save();c.strokeStyle=k.c[i];c.lineWidth=2.5;if(!m.consent[i])c.setLineDash([3,3]);c.beginPath();c.arc(x,y,nr,0,6.2832);c.stroke();c.restore();
+     g.txt(f2(s),x,y,{align:'center',size:9.5,wt:500,col:k.ink,halo:true});var ly=y+(Math.sin(pos[i][2])>0.1?nr+11:Math.sin(pos[i][2])<-0.1?-nr-10:0),lx=x+(Math.abs(Math.sin(pos[i][2]))<=0.1?(Math.cos(pos[i][2])>0?nr+6:-nr-6):0);
+     g.txt(PEOPLE[i]+(m.consent[i]?'':' (no consent)'),lx,ly,{align:Math.abs(Math.sin(pos[i][2]))<=0.1?(Math.cos(pos[i][2])>0?'left':'right'):'center',size:10,col:k.ink,halo:true});}
+   var u=this.sky(m,m.t);g.txt('sky u(t)',cx,cy-7,{align:'center',size:9.5,col:k.muted});g.txt(sgn2(u),cx,cy+8,{align:'center',size:12,wt:500,col:u>=0?k.pos:k.neg});
+   var p=m.plots.series;p.frame(0,NET_T,-1.05,1.05,{xl:'day',yl:'state s',yt:[-1,-.5,0,.5,1]});p.clip();var U=[];for(var t=0;t<=NET_T;t++)U.push([t,0,clamp(self.sky(m,t),-1.05,1.05)]);p.band(U,k.muted,.22);
+   p.hl(0,k.rule);for(i=0;i<6;i++){(function(i){p.line(m.hist.map(function(r,t){return[t,r[i]];}),k.c[i],1.8);})(i);}p.vl(m.t,k.ink,[2,3]);p.unclip();},
+ read:function(m){var r=this.rho(m);return[['Day',m.t+' / '+NET_T],['Sky u(t)',sgn2(this.sky(m,m.t))],['Stability ρ',f2(r)+(r<1?' < 1':' ≥ 1'),r<1?'ok':'warn'],['Verdict',r<1?'stable':'can run away',r<1?'ok':'warn']];},
+ clock:function(m){return 'day '+m.t;},
+ extra:function(m,el,api){var self=this;var html='<div class="people" role="group" aria-label="People"><div class="prow head"><span>Person</span><span>Response to the sky (sign × size)</span><span></span><span>Consent</span></div>';
+   PEOPLE.forEach(function(n,i){html+='<div class="prow"><span class="nm"><span style="background:var(--c'+(i+1)+')"></span>'+n+'</span><input type="range" id="skyrule-network-b'+i+'" min="-1" max="1" step="0.05" value="'+m.b[i]+'" aria-label="'+n+' response to the sky"><output id="skyrule-network-b'+i+'-out">'+sgn2(m.b[i])+'</output><label class="cons" for="skyrule-network-consent'+i+'"><input type="checkbox" id="skyrule-network-consent'+i+'" checked> yes</label></div>';});
+   html+='</div><div><h3 style="margin-bottom:6px">Sky events on the calendar</h3><ul class="evs" id="skyrule-network-evlist"></ul></div><div class="extra-btns"><button class="btn" id="skyrule-network-add" type="button">Add event 2 days ahead</button><p class="note" id="skyrule-network-evnote" aria-live="polite"></p></div>';
+   el.innerHTML=html;
+   PEOPLE.forEach(function(n,i){var r=document.getElementById('skyrule-network-b'+i);r.addEventListener('input',function(){m.b[i]=parseFloat(r.value);document.getElementById('skyrule-network-b'+i+'-out').textContent=sgn2(m.b[i]);api.draw();});
+     var cb=document.getElementById('skyrule-network-consent'+i);cb.addEventListener('change',function(){m.consent[i]=cb.checked;api.draw();});});
+   function list(){var ul=document.getElementById('skyrule-network-evlist');ul.innerHTML='';m.events.forEach(function(e,idx){var li=document.createElement('li');li.innerHTML='days '+e.start+'–'+(e.start+e.len)+' · '+sgn2(e.amp)+' <button type="button" id="skyrule-network-del'+idx+'" aria-label="Remove event starting day '+e.start+'">×</button>';
+     li.querySelector('button').addEventListener('click',function(){m.events.splice(idx,1);list();api.draw();});ul.appendChild(li);});if(!m.events.length)ul.innerHTML='<li>No events: the sky is quiet</li>';}
+   list();
+   document.getElementById('skyrule-network-add').addEventListener('click',function(){var st=m.t+2,note=document.getElementById('skyrule-network-evnote');if(st>=NET_T){note.textContent='The calendar has ended. Reset to add events.';return;}
+     m.events.push({start:st,len:m.p.evlen|0,amp:m.p.evamp});m.events.sort(function(a,b){return a.start-b.start;});note.textContent='Added: strength '+sgn2(m.p.evamp)+' from day '+st+'.';list();api.draw();});}
+});
+
+/* IV. Differential susceptibility */
+def({id:'differential',group:'B',title:'Differential susceptibility',short:'Orchids and dandelions: the most sensitive do worst in harsh settings and best in good ones.',
+ what:'<p>People differ in how much their surroundings move them. Highly sensitive people ("orchids") do worst in a harsh environment and best in a supportive one; less sensitive people ("dandelions") do about the same anywhere.</p><p>Slide the environment from harsh to supportive and the two groups\' lines cross.</p>',
+ math:'yᵢ = 50 + β · sensitivityᵢ · E + σ·εᵢ\nE ∈ [−1 harsh, +1 supportive],  εᵢ ~ N(0,1)\norchid: sensitivity ~ U(0.65, 1);  dandelion: ~ U(0, 0.3)',
+ evid:'<p>Belsky (1997) proposed the idea and Boyce &amp; Ellis (2005) framed it as biological sensitivity to context; Belsky &amp; Pluess (2009) gathered early support. Pluess and colleagues (2018) reported that roughly a third of people score as highly sensitive on a questionnaire measure.</p><p>Later evidence is mixed. Formal tests (Roisman et al. 2012) often find the crossover weak inside the range of real environments, and many gene-based sensitivity markers did not replicate (Border et al. 2019).</p>',
+ learn:'<p>Treat how much a person is moved as separate from which way. Some people barely move whatever the sky does, so a "how strongly this touches you" measure belongs beside "in which direction".</p>',
+ controls:[{id:'env',label:'Environment E (−1 harsh, +1 supportive)',min:-1,max:1,step:.01,value:.6,fmt:sgn2},
+  {id:'orchid',label:'Share of orchids',min:0,max:1,step:.01,value:.3,fmt:pct,reset:true},
+  {id:'eff',label:'Effect size β',min:0,max:30,step:.5,value:25,fmt:f1},
+  {id:'noise',label:'Noise σ',min:0,max:15,step:.5,value:5,fmt:f1}],
+ canvases:[{key:'lines',ratio:.8,label:'Expected outcome by environment',legend:[['line','pos','orchids (high sensitivity)'],['line','neg','dandelions (low sensitivity)'],['dash','ink','current environment']]},
+  {key:'scatter',ratio:.8,label:'Each simulated person at the current environment',legend:[['dot','pos','orchid'],['dot','neg','dandelion'],['line','ink','fitted line']]}],
+ spf:1,
+ init:function(m){var N=300;m.s=[];m.eps=[];m.orc=[];for(var i=0;i<N;i++){var o=m.rng()<m.p.orchid;m.orc.push(o);m.s.push(o?.65+.35*m.rng():.3*m.rng());m.eps.push(gauss(m.rng));}m.phase=Math.asin(clamp(m.p.env,-1,1));},
+ y:function(m,i,E){return 50+m.p.eff*m.s[i]*E+m.p.noise*m.eps[i];},
+ step:function(m,api){m.phase+=.035;api.set('env',+Math.sin(m.phase).toFixed(2));},
+ draw:function(m){var self=this,p=m.plots.lines,k=p.k,so=[],sd=[];m.s.forEach(function(s,i){(m.orc[i]?so:sd).push(s);});var mo=so.length?mean(so):NaN,md=sd.length?mean(sd):NaN;
+   p.frame(-1,1,0,100,{xl:'environment E (harsh → supportive)',yl:'outcome',yt:[0,25,50,75,100]});p.clip();
+   if(so.length)p.line([[-1,50-m.p.eff*mo],[1,50+m.p.eff*mo]],k.pos,2.4);if(sd.length)p.line([[-1,50-m.p.eff*md],[1,50+m.p.eff*md]],k.neg,2.4);p.vl(m.p.env,k.ink,[4,3]);
+   if(so.length)p.dots([[m.p.env,50+m.p.eff*mo*m.p.env]],k.pos,5);if(sd.length)p.dots([[m.p.env,50+m.p.eff*md*m.p.env]],k.neg,5);p.unclip();
+   var q=m.plots.scatter;q.frame(0,1,0,100,{xl:'sensitivity',yl:'outcome',yt:[0,25,50,75,100]});q.clip();var O=[],D=[],xs=[],ys=[];
+   m.s.forEach(function(s,i){var y=self.y(m,i,m.p.env);(m.orc[i]?O:D).push([s,y]);xs.push(s);ys.push(y);});q.dots(D,k.neg,2.4,false,.7);q.dots(O,k.pos,2.4,false,.7);
+   var mx=mean(xs),my=mean(ys),sxy=0,sxx=0;for(var i=0;i<xs.length;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);}var b=sxy/sxx;q.line([[0,my-b*mx],[1,my+b*(1-mx)]],k.ink,1.6);q.unclip();},
+ read:function(m){var self=this,o=[],d=[];m.s.forEach(function(s,i){(m.orc[i]?o:d).push(self.y(m,i,m.p.env));});var mo=mean(o),md=mean(d);return[['Environment',sgn2(m.p.env)],['Orchid mean',isFinite(mo)?f1(mo):'–'],['Dandelion mean',isFinite(md)?f1(md):'–'],['Gap',isFinite(mo-md)?sgn2(mo-md):'–']];},
+ clock:function(m){return 'sweep '+m.t;}
+});
+
+/* V. Diathesis-stress */
+def({id:'diathesis',group:'B',title:'Diathesis–stress',short:'Vulnerability plus pressure crosses a threshold; the vulnerable cross sooner.',
+ what:'<p>Each person carries a vulnerability (the diathesis). Outside stress adds to it. When the total crosses a threshold, a difficulty appears.</p><p>Raise the stress and the share above the threshold climbs, much sooner for the more vulnerable group, even though everyone faces the same stress.</p>',
+ math:'liabilityᵢ = vᵢ + S + eᵢ\ndifficulty if liabilityᵢ &gt; τ\nvᵢ ~ N(0, 0.8) low group,  N(gap, 0.8) high group\neᵢ ~ N(0, 0.6)',
+ evid:'<p>The liability-threshold idea goes back to Falconer (1965) in genetics, and diathesis–stress is a standard frame in clinical psychology (Monroe &amp; Simons 1991). Stressful life events are reliably linked to later depression.</p><p>The famous gene × stress result (Caspi et al. 2003) did not hold up in large re-tests (Culverhouse et al. 2018; Border et al. 2019). The specific vulnerability markers are where results are weakest.</p>',
+ learn:'<p>Thresholds make outcomes look sudden even when pressure rises smoothly. Readings can speak of pressure building, rather than events switched on.</p>',
+ controls:[{id:'stress',label:'Stress S',min:0,max:3,step:.01,value:1,fmt:f2},
+  {id:'thr',label:'Threshold τ',min:1,max:4,step:.05,value:2.5,fmt:f2},
+  {id:'gap',label:'Vulnerability gap',min:0,max:2,step:.05,value:1,fmt:f2,reset:true}],
+ canvases:[{key:'curve',ratio:.8,label:'Share above threshold as stress rises',legend:[['line','neg','high vulnerability'],['line','pos','low vulnerability'],['dash','ink','current stress']]},
+  {key:'hist',ratio:.8,label:'Liability at the current stress',legend:[['area','neg','high vulnerability'],['area','pos','low vulnerability'],['dash','ink','threshold']]}],
+ spf:1,
+ init:function(m){var N=1000;m.lo=[];m.hi=[];for(var i=0;i<N;i++){m.lo.push(.8*gauss(m.rng)+.6*gauss(m.rng));m.hi.push(m.p.gap+.8*gauss(m.rng)+.6*gauss(m.rng));}m.phase=Math.asin(clamp(m.p.stress/1.5-1,-1,1));},
+ share:function(arr,S,thr){var n=0;for(var i=0;i<arr.length;i++)if(arr[i]+S>thr)n++;return n/arr.length;},
+ step:function(m,api){m.phase+=.035;api.set('stress',+(1.5+1.5*Math.sin(m.phase)).toFixed(2));},
+ draw:function(m){var self=this,p=m.plots.curve,k=p.k,A=[],B=[];for(var S=0;S<=3.0001;S+=.1){A.push([S,self.share(m.hi,S,m.p.thr)*100]);B.push([S,self.share(m.lo,S,m.p.thr)*100]);}
+   p.frame(0,3,0,100,{xl:'stress S',yl:'share above threshold (%)',yt:[0,25,50,75,100]});p.clip();p.line(A,k.neg,2.4);p.line(B,k.pos,2.4);p.vl(m.p.stress,k.ink,[4,3]);
+   p.dots([[m.p.stress,self.share(m.hi,m.p.stress,m.p.thr)*100]],k.neg,4.5);p.dots([[m.p.stress,self.share(m.lo,m.p.stress,m.p.thr)*100]],k.pos,4.5);p.unclip();
+   var q=m.plots.hist,lo=-3,hi=7,bw=.25,nb=40,h1=new Array(nb).fill(0),h2=new Array(nb).fill(0);m.hi.forEach(function(v){var b=Math.floor((v+m.p.stress-lo)/bw);if(b>=0&&b<nb)h1[b]++;});m.lo.forEach(function(v){var b=Math.floor((v+m.p.stress-lo)/bw);if(b>=0&&b<nb)h2[b]++;});
+   var mx=Math.max.apply(null,h1.concat(h2))/(m.lo.length*bw);var top=Math.max(.2,Math.ceil(mx*10)/10);q.frame(lo,hi,0,top,{xl:'liability',yl:'density'});q.clip();
+   function bars(h,col){var P=[];h.forEach(function(c,b){var d=c/(m.lo.length*bw);P.push([lo+b*bw,0,d]);P.push([lo+(b+1)*bw,0,d]);});q.band(P,col,.32);q.line(P.map(function(r){return[r[0],r[2]];}),col,1.2);}
+   bars(h2,k.pos);bars(h1,k.neg);q.vl(m.p.thr,k.ink,[4,3],1.4);q.unclip();q.txt('threshold',q.X(m.p.thr)+4,q.py0+8,{size:9.5,col:k.muted});},
+ read:function(m){var a=this.share(m.hi,m.p.stress,m.p.thr),b=this.share(m.lo,m.p.stress,m.p.thr);return[['Stress',f2(m.p.stress)],['High-vulnerability above',pct1(a)],['Low-vulnerability above',pct1(b)],['Ratio',b>0?(a/b).toFixed(1)+'×':'–']];},
+ clock:function(m){return 'sweep '+m.t;}
+});
+
+/* VI. Trait activation */
+def({id:'trait-activation',group:'B',title:'Trait activation',short:'A trait shows only when the situation offers a cue for it.',
+ what:'<p>A trait is a readiness, not a constant behaviour. It shows when the situation offers cues that are relevant to it, and it is muted when there are no cues or when strong rules make everyone behave the same.</p><p>Raise the cue strength and watch the link between trait and behaviour appear.</p>',
+ math:'behaviourᵢ = c · w · (1 − strength) · traitᵢ + σ·εᵢ\nc = cue strength,  w = cue relevance to the trait\ntraitᵢ, εᵢ ~ N(0,1)',
+ evid:'<p>Tett &amp; Guterman (2000) and Tett &amp; Burnett (2003) formalised the idea that traits show when a situation offers relevant cues. It builds on Mischel\'s (1977) point that strong situations flatten individual differences; Meyer, Dalal &amp; Hermida (2010) review this "situational strength".</p><p>Support from workplace studies is consistent, but the moderation effects are usually modest in size.</p>',
+ learn:'<p>A placement describes a disposition that shows when the day offers a matching cue. Readings tied to goals and situations, such as work, a hard conversation or a new start, fit this model better than blanket trait claims.</p>',
+ controls:[{id:'cue',label:'Cue strength c',min:0,max:1,step:.01,value:.5,fmt:f2},
+  {id:'w',label:'Cue relevance to the trait w',min:0,max:1.5,step:.01,value:1,fmt:f2},
+  {id:'strength',label:'Situational strength (rules, norms)',min:0,max:1,step:.01,value:.2,fmt:f2},
+  {id:'noise',label:'Other influences σ',min:.2,max:2,step:.05,value:.6,fmt:f2}],
+ canvases:[{key:'scatter',ratio:.8,label:'Trait against expressed behaviour',legend:[['dot','pos','simulated person'],['line','neg','fitted line']]},
+  {key:'curve',ratio:.8,label:'Trait–behaviour correlation by cue strength',legend:[['line','pos','correlation r'],['dot','neg','current cue']]}],
+ spf:1,
+ init:function(m){var N=250;m.tr=[];m.e=[];for(var i=0;i<N;i++){m.tr.push(gauss(m.rng));m.e.push(gauss(m.rng));}m.phase=Math.asin(clamp(m.p.cue*2-1,-1,1));},
+ beh:function(m,i,cue){return cue*m.p.w*(1-m.p.strength)*m.tr[i]+m.p.noise*m.e[i];},
+ r:function(m,cue){var self=this,ys=m.tr.map(function(t,i){return self.beh(m,i,cue);}),mx=mean(m.tr),my=mean(ys),a=0,b=0,c=0;for(var i=0;i<ys.length;i++){a+=(m.tr[i]-mx)*(ys[i]-my);b+=(m.tr[i]-mx)*(m.tr[i]-mx);c+=(ys[i]-my)*(ys[i]-my);}return a/Math.sqrt(b*c);},
+ step:function(m,api){m.phase+=.04;api.set('cue',+(.5+.5*Math.sin(m.phase)).toFixed(2));},
+ draw:function(m){var self=this,p=m.plots.scatter,k=p.k,P=m.tr.map(function(t,i){return[t,self.beh(m,i,m.p.cue)];});p.frame(-3,3,-4,4,{xl:'trait score',yl:'behaviour shown',yt:[-4,-2,0,2,4]});p.clip();p.dots(P,k.pos,2.4,false,.7);
+   var sl=m.p.cue*m.p.w*(1-m.p.strength);p.line([[-3,-3*sl],[3,3*sl]],k.neg,2);p.unclip();
+   var q=m.plots.curve,C=[];for(var c=0;c<=1.0001;c+=.05)C.push([c,self.r(m,c)]);q.frame(0,1,-.2,1,{xl:'cue strength',yl:'correlation r',yt:[-.2,0,.2,.4,.6,.8,1]});q.clip();q.hl(0,k.rule);q.line(C,k.pos,2.2);q.dots([[m.p.cue,self.r(m,m.p.cue)]],k.neg,5);q.unclip();},
+ read:function(m){var r=this.r(m,m.p.cue);return[['Cue strength',f2(m.p.cue)],['Correlation r',f2(r)],['Variance explained',pct(r*r)]];},
+ clock:function(m){return 'sweep '+m.t;}
+});
+
+/* VII. Uplift modelling */
+def({id:'uplift',group:'C',title:'Uplift modelling',short:'A simulated trial sorts people into persuadables, sure things, lost causes and sleeping dogs.',
+ what:'<p>Uplift modelling asks who responds because of an intervention, not who responds at all. In a randomised trial each person falls into one of four hidden kinds: persuadables (act only if treated), sure things (act anyway), lost causes (never act) and sleeping dogs (act only if left alone).</p><p>A T-learner fits the treated and control groups separately and subtracts. Shrink the sample and watch the estimate turn to noise.</p>',
+ math:'τ(x) = P(y=1 | x, treated) − P(y=1 | x, control)\nτ̂(x) = μ̂₁(x) − μ̂₀(x)      (T-learner, 10 bins of x)\nQini(k) = Yₜ(k) − Y꜀(k)·Nₜ(k)/N꜀(k)   for the top k ranked by τ̂',
+ evid:'<p>Uplift modelling is established in marketing (Radcliffe &amp; Surry 2011, building on Radcliffe\'s Qini curve). Künzel et al. (2019) compared meta-learners such as the T-learner and showed that it struggles when effects are small and data are limited.</p><p>Finding who responds differently takes far more data than finding an average effect. Gelman (2018) noted that an interaction half the size of the main effect needs about 16 times the sample.</p>',
+ learn:'<p>To learn whose response goes which way, Skyrule needs many observations for each kind of person. With small data the estimates look confident and are mostly noise.</p>',
+ controls:[{id:'logn',label:'Trial size (people)',min:2.3,max:4.6,step:.05,value:3.3,fmt:function(v){return fmtN(r2s(Math.pow(10,v)));}},
+  {id:'k',label:'Strength of real differences',min:0,max:1,step:.05,value:.7,fmt:f2,reset:true}],
+ canvases:[{key:'est',ratio:.8,label:'Estimated uplift against the truth',legend:[['line','ink','true uplift'],['dot','pos','latest estimate (95% bars)'],['line','muted','earlier trials']]},
+  {key:'qini',ratio:.8,label:'Qini curve on a fresh test sample',legend:[['line','pos','ranked by estimate'],['line','ink','ranked by truth'],['dash','muted','random targeting']]}],
+ spf:.08,
+ pP:function(m,x){return .03+.17*m.p.k*x;},pD:function(m,x){return .02+.10*m.p.k*(1-x);},
+ tau:function(m,x){return this.pP(m,x)-this.pD(m,x);},
+ draw1:function(m){var x=m.rng(),u=m.rng(),pp=this.pP(m,x),pd=this.pD(m,x),T=m.rng()<.5?1:0,y;if(u<pp)y=T;else if(u<pp+pd)y=1-T;else if(u<pp+pd+.15)y=1;else y=0;return[x,T,y];},
+ init:function(m){m.past=[];m.runs=0;m.est=null;this.trial(m);},
+ trial:function(m){var n=r2s(Math.pow(10,m.p.logn)),B=10,s=[],i;for(i=0;i<B;i++)s.push([0,0,0,0]);
+   for(i=0;i<n;i++){var d=this.draw1(m),b=Math.min(B-1,Math.floor(d[0]*B));if(d[1]){s[b][0]+=d[2];s[b][1]++;}else{s[b][2]+=d[2];s[b][3]++;}}
+   var est=s.map(function(r,b){var p1=r[1]?r[0]/r[1]:NaN,p0=r[3]?r[2]/r[3]:NaN,se=Math.sqrt((r[1]?p1*(1-p1)/r[1]:0)+(r[3]?p0*(1-p0)/r[3]:0));return{x:(b+.5)/B,v:p1-p0,se:Math.max(se,1/Math.max(1,Math.min(r[1],r[3])))};});
+   if(m.est)m.past.push(m.est);if(m.past.length>12)m.past.shift();m.est=est;m.runs++;m.n=n;
+   var test=[];for(i=0;i<n;i++)test.push(this.draw1(m));var self=this;
+   function curve(score){var ord=test.slice().sort(function(a,b){return score(b[0])-score(a[0]);}),nt=0,nc=0,yt=0,yc=0,P=[[0,0]],step=Math.max(1,Math.floor(n/50));
+     ord.forEach(function(d,j){if(d[1]){nt++;yt+=d[2];}else{nc++;yc+=d[2];}if((j+1)%step===0||j===n-1){var q=nc?yt-yc*nt/nc:yt;P.push([(j+1)/n,q/n*1000]);}});return P;}
+   m.qEst=curve(function(x){var e=est[Math.min(B-1,Math.floor(x*B))].v;return isFinite(e)?e:0;});m.qTrue=curve(function(x){return self.tau(m,x);});},
+ step:function(m){this.trial(m);},
+ draw:function(m){var self=this,p=m.plots.est,k=p.k;p.frame(0,1,-.3,.5,{xl:'trait score x (simulated)',yl:'uplift (share)',yt:[-.2,0,.2,.4]});p.clip();p.hl(0,k.rule);
+   m.past.forEach(function(e){p.line(e.map(function(r){return[r.x,r.v];}),k.muted,1,null,.35);});
+   p.line([[0,self.tau(m,0)],[1,self.tau(m,1)]],k.ink,2);var c=p.ctx;c.save();c.strokeStyle=k.pos;c.lineWidth=1.3;m.est.forEach(function(r){if(!isFinite(r.v))return;c.beginPath();c.moveTo(p.X(r.x),p.Y(r.v-1.96*r.se));c.lineTo(p.X(r.x),p.Y(r.v+1.96*r.se));c.stroke();});c.restore();
+   p.dots(m.est.filter(function(r){return isFinite(r.v);}).map(function(r){return[r.x,r.v];}),k.pos,3.8);p.unclip();
+   var q=m.plots.qini,all=m.qEst.concat(m.qTrue),lo=Math.min(0,Math.min.apply(null,all.map(function(r){return r[1];}))),hi=Math.max(1,Math.max.apply(null,all.map(function(r){return r[1];})));
+   q.frame(0,1,lo-(hi-lo)*.05,hi+(hi-lo)*.08,{xl:'share of people targeted (ranked)',yl:'extra actions per 1,000',xfmt:function(v){return Math.round(v*100)+'%';}});q.clip();
+   var end=m.qTrue[m.qTrue.length-1][1];q.line([[0,0],[1,end]],k.muted,1.3,[4,3]);q.line(m.qTrue,k.ink,1.6);q.line(m.qEst,k.pos,2.2);q.unclip();},
+ read:function(m){var self=this,sh=[0,0,0,0];for(var i=0;i<=100;i++){var x=i/100,pp=self.pP(m,x),pd=self.pD(m,x);sh[0]+=pp;sh[1]+=.15;sh[2]+=pd;sh[3]+=1-pp-pd-.15;}sh=sh.map(function(v){return v/101;});
+   var err=0,c=0;m.est.forEach(function(r){if(isFinite(r.v)){err+=Math.pow(r.v-self.tau(m,r.x),2);c++;}});
+   return[['Persuadables',pct1(sh[0])],['Sure things',pct1(sh[1])],['Sleeping dogs',pct1(sh[2])],['Lost causes',pct1(sh[3])],['Trials run',String(m.runs)],['Estimate error (RMSE)',c?f2(Math.sqrt(err/c)):'–']];},
+ clock:function(m){return 'trial '+m.runs+' · n = '+fmtN(m.n);},
+ onParam:function(m,id){if(id==='logn'){m.past=[];m.est=null;m.runs=0;this.trial(m);}}
+});
+
+/* VIII. Personality-matched messaging */
+def({id:'matched-messaging',group:'C',title:'Personality-matched messaging',short:'A large relative lift on a tiny base rate, and the crowd needed to see it.',
+ what:'<p>Two versions of a message go to two equal groups: one matched to a personality trait, one not. The matched version gets a higher click rate. The relative lift can sound large while the absolute difference is a fraction of a percentage point.</p><p>Watch the confidence bands narrow as impressions pile up, and see how many people it takes before the difference is clear.</p>',
+ math:'p₁ = p₀ · (1 + lift)\nclicks ~ Binomial(n, p)\nn per arm for 80% power, two-sided α = 0.05:\nn = (1.96 + 0.84)² · (p₀(1−p₀) + p₁(1−p₁)) / (p₁ − p₀)²',
+ evid:'<p>Matz, Kosinski, Nave &amp; Stillwell (2017) reached about 3.5 million people with Facebook ads matched to extraversion or openness, and reported up to 40% more clicks and up to 50% more purchases with matched ads. The base rates were very small, so the absolute differences were tiny.</p><p>Eckles, Gordon &amp; Johnson (2018) argued that the ad platform\'s own delivery targeting could confound the comparison, so the true size of the effect is uncertain.</p>',
+ learn:'<p>Even a well-matched message moves few people. Report absolute numbers, and work out the sample size before claiming any lift.</p>',
+ controls:[{id:'base',label:'Base click rate',min:.1,max:5,step:.1,value:1,fmt:function(v){return (+v).toFixed(1)+'%';},reset:true},
+  {id:'lift',label:'Relative lift of matched message',min:0,max:60,step:1,value:30,fmt:function(v){return v+'%';},reset:true},
+  {id:'batch',label:'Impressions per step, each arm',min:500,max:50000,step:500,value:5000,fmt:fmtN}],
+ canvases:[{key:'ctr',ratio:.8,label:'Observed click rate as impressions grow',legend:[['line','pos','matched'],['line','neg','unmatched'],['area','muted','95% band']]},
+  {key:'power',ratio:.8,label:'People needed per arm',legend:[['line','pos','needed for 80% power'],['dot','neg','current lift'],['dash','ink','shown so far']]}],
+ spf:.25,
+ init:function(m){m.n=0;m.c0=0;m.c1=0;m.hist=[];},
+ nNeed:function(p0,lift){var p1=p0*(1+lift);if(p1===p0)return Infinity;return Math.pow(1.96+.8416,2)*(p0*(1-p0)+p1*(1-p1))/Math.pow(p1-p0,2);},
+ step:function(m){var b=m.p.batch|0,p0=m.p.base/100,p1=p0*(1+m.p.lift/100);m.c0+=binom(m.rng,b,p0);m.c1+=binom(m.rng,b,p1);m.n+=b;var r0=m.c0/m.n,r1=m.c1/m.n;
+   m.hist.push([m.n,r0,r1,1.96*Math.sqrt(r0*(1-r0)/m.n),1.96*Math.sqrt(r1*(1-r1)/m.n)]);if(m.n>=4e6)m.done=true;},
+ draw:function(m){var p=m.plots.ctr,k=p.k,p0=m.p.base,p1=p0*(1+m.p.lift/100),H=m.hist,top=Math.max(p1*1.6,.2);
+   p.frame(0,Math.max(m.n,20000),0,top,{xl:'impressions per arm',yl:'click rate (%)'});p.clip();
+   if(H.length){p.band(H.map(function(r){return[r[0],(r[1]-r[3])*100,(r[1]+r[3])*100];}),k.muted,.22);p.band(H.map(function(r){return[r[0],(r[2]-r[4])*100,(r[2]+r[4])*100];}),k.muted,.22);
+     p.line(H.map(function(r){return[r[0],r[1]*100];}),k.neg,2);p.line(H.map(function(r){return[r[0],r[2]*100];}),k.pos,2);}
+   p.hl(p0,k.neg,[2,4]);p.hl(p1,k.pos,[2,4]);p.unclip();
+   var q=m.plots.power,self=this,C=[];for(var l=5;l<=80;l+=1)C.push([l,self.nNeed(p0/100,l/100)]);var ys=C.map(function(r){return r[1];});
+   var y0=Math.pow(10,Math.floor(Math.log10(Math.min.apply(null,ys)))),y1=Math.pow(10,Math.ceil(Math.log10(Math.max.apply(null,ys.concat([m.n||1])))));var yt=[];for(var v=y0;v<=y1*1.001;v*=10)yt.push(v);
+   q.frame(5,80,y0,y1,{ylog:true,yt:yt,xl:'relative lift (%)',yl:'people per arm (log scale)',left:50});q.clip();q.line(C,k.pos,2.2);if(m.n>=y0)q.hl(m.n,k.ink,[4,3]);if(m.p.lift>=5)q.dots([[m.p.lift,self.nNeed(p0/100,m.p.lift/100)]],k.neg,5);q.unclip();},
+ read:function(m){var p0=m.p.base/100,p1=p0*(1+m.p.lift/100),r0=m.n?m.c0/m.n:NaN,r1=m.n?m.c1/m.n:NaN,se=Math.sqrt(r0*(1-r0)/m.n+r1*(1-r1)/m.n),z=(r1-r0)/se,need=this.nNeed(p0,m.p.lift/100);
+   return[['Relative lift',m.p.lift+'%'],['Absolute difference',((p1-p0)*100).toFixed(2)+' pts'],['Extra clicks per 10,000',(Math.round((p1-p0)*1e5)/10).toFixed(1)],['Needed per arm',isFinite(need)?fmtN(need):'never'],['Shown per arm',fmtN(m.n)],['Evidence z',m.n&&isFinite(z)?f2(z)+(z>1.96?' (clear)':' (not yet)'):'–',z>1.96?'ok':'']];},
+ clock:function(m){return fmtN(m.n)+' per arm';}
+});
+
+/* IX. Nudges and publication bias */
+def({id:'nudges',group:'D',title:'Nudges and publication bias',short:'Many small studies of a small effect; only the significant ones get published.',
+ what:'<p>Many teams test the same nudge, a change in how a choice is presented, whose true effect is small. If journals publish only the studies that come out significant, the published average is far larger than the truth.</p><p>Switch to "publish everything", as nudge units and registered reports do, and the average falls back to the true effect.</p>',
+ math:'estⱼ = (p̂₁ − p̂₀)ⱼ,   SEⱼ = √(p̂₁(1−p̂₁)/nⱼ + p̂₀(1−p̂₀)/nⱼ)\npublished if estⱼ / SEⱼ &gt; 1.96   (or always)\ninflation = mean(published est) / true effect',
+ evid:'<p>DellaVigna &amp; Linos (2022) compared nudge trials in academic journals with 126 trials run by two US nudge units: the average effect was about 8.7 percentage points in the papers and about 1.4 in the nudge units. Selective publication and the smaller samples of academic studies explained much of the gap.</p><p>A large meta-analysis (Mertens et al. 2022) reported a moderate average effect; Maier et al. (2022) argued that after correcting for publication bias, little evidence for an average effect remained.</p>',
+ learn:'<p>Published effects are an upper bound. Plan with the small registered number, and publish Skyrule\'s own null results.</p>',
+ controls:[{id:'eff',label:'True effect (percentage points)',min:0,max:10,step:.1,value:1.4,fmt:function(v){return (+v).toFixed(1)+' pts';},reset:true},
+  {id:'base',label:'Baseline rate',min:5,max:60,step:1,value:30,fmt:function(v){return v+'%';},reset:true},
+  {id:'logn',label:'Typical sample per arm',min:1.7,max:3.8,step:.05,value:2.4,fmt:function(v){return fmtN(Math.pow(10,v));},reset:true},
+  {id:'rule',label:'What gets published',type:'select',value:'sig',options:[['sig','Only significant positive results (journals)'],['all','Everything (nudge units, registered reports)']],reset:true}],
+ canvases:[{key:'funnel',ratio:.85,label:'Funnel plot of every study',legend:[['dot','pos','published'],['ring','muted','left in the drawer'],['dash','ink','true effect'],['line','neg','published average']]},
+  {key:'run',ratio:.85,label:'Averages as studies accumulate',legend:[['dash','ink','true effect'],['line','neg','published average'],['line','muted','all studies']]}],
+ spf:.25,
+ init:function(m){m.st=[];},
+ step:function(m){for(var j=0;j<4;j++){var n=Math.max(20,Math.round(Math.pow(10,m.p.logn)*Math.exp(.6*gauss(m.rng)))),p0=m.p.base/100,p1=clamp(p0+m.p.eff/100,0,.99);
+   var r0=clamp(binom(m.rng,n,p0)/n,.001,.999),r1=clamp(binom(m.rng,n,p1)/n,.001,.999),est=(r1-r0)*100,se=Math.sqrt(r0*(1-r0)/n+r1*(1-r1)/n)*100;m.st.push({e:est,se:se,pub:m.p.rule==='all'||est/se>1.96});}
+   if(m.st.length>=400)m.done=true;},
+ draw:function(m){var p=m.plots.funnel,k=p.k,S=m.st,es=S.map(function(s){return s.e;}),ses=S.map(function(s){return s.se;});
+   var x0=Math.min(-4,Math.floor(Math.min.apply(null,es.concat([0])))),x1=Math.max(Math.ceil(m.p.eff)+4,Math.ceil(Math.max.apply(null,es.concat([0])))),sm=Math.max(1,Math.ceil(Math.max.apply(null,ses.concat([1]))));
+   p.frame(x0,x1,sm,0,{xl:'estimated effect (percentage points)',yl:'standard error'});p.clip();var c=p.ctx;c.save();c.strokeStyle=k.muted;c.setLineDash([3,3]);c.beginPath();c.moveTo(p.X(0),p.Y(0));c.lineTo(p.X(1.96*sm),p.Y(sm));c.stroke();c.restore();
+   p.dots(S.filter(function(s){return!s.pub;}).map(function(s){return[s.e,s.se];}),k.muted,2.6,true,.8);p.dots(S.filter(function(s){return s.pub;}).map(function(s){return[s.e,s.se];}),k.pos,2.8,false,.85);
+   p.vl(m.p.eff,k.ink,[5,3],1.4);var pub=S.filter(function(s){return s.pub;});if(pub.length)p.vl(mean(pub.map(function(s){return s.e;})),k.neg,null,2);p.unclip();
+   var q=m.plots.run,A=[],P=[],sa=0,sp=0,np=0;S.forEach(function(s,i){sa+=s.e;A.push([i+1,sa/(i+1)]);if(s.pub){sp+=s.e;np++;}P.push([i+1,np?sp/np:NaN]);});
+   var ys=A.concat(P).map(function(r){return r[1];}).filter(isFinite).concat([m.p.eff,0]);var lo=Math.min(0,Math.min.apply(null,ys)),hi=Math.max.apply(null,ys)*1.15+.5;
+   q.frame(0,Math.max(40,S.length),lo,hi,{xl:'studies run',yl:'average effect (points)'});q.clip();q.hl(m.p.eff,k.ink,[5,3],1.4);q.line(A,k.muted,1.6);q.line(P,k.neg,2.2);q.unclip();},
+ read:function(m){var pub=m.st.filter(function(s){return s.pub;}),mp=pub.length?mean(pub.map(function(s){return s.e;})):NaN,ma=m.st.length?mean(m.st.map(function(s){return s.e;})):NaN;
+   return[['Studies run',String(m.st.length)],['Published',pub.length+(m.st.length?' ('+pct(pub.length/m.st.length)+')':'')],['True effect',(+m.p.eff).toFixed(1)+' pts'],['Published average',isFinite(mp)?f2(mp)+' pts':'–','warn'],['All-studies average',isFinite(ma)?f2(ma)+' pts':'–'],['Inflation',isFinite(mp)&&m.p.eff>0?(mp/m.p.eff).toFixed(1)+'×':'–']];},
+ clock:function(m){return m.st.length+' studies';}
+});
+
+/* X. Emotional contagion */
+def({id:'contagion',group:'C',title:'Emotional contagion on a network',short:'A mood spreads between neighbours, then settles.',
+ what:'<p>A mood starts with a few people and can pass along ties to their neighbours. In the simple model each tie passes it on with a set chance; in the threshold model a person only catches it when enough of their neighbours already have it. People settle again at a recovery rate.</p><p>Change transmission and recovery and see the difference between a ripple and a wave.</p>',
+ math:'simple:     P(S→I) = 1 − (1 − β)^(infected neighbours)\nthreshold:  S→I  if  share of reached neighbours ≥ θ\nrecovery:   P(I→R) = γ per step',
+ evid:'<p>Kramer, Guillory &amp; Hancock (2014) altered the News Feeds of 689,003 Facebook users and found people then wrote slightly more positive or negative words. The effect was real but very small, and the study drew a strong ethics backlash over consent; the journal added an editorial expression of concern.</p><p>Earlier network claims of contagion (Christakis &amp; Fowler 2007) are hard to separate from people choosing similar friends (Shalizi &amp; Thomas 2011).</p>',
+ learn:'<p>Moods spread a little, not a lot, and the ethics of moving people\'s feelings without consent are settled: Skyrule does not do it. It can describe weather a group shares; it should not try to create it.</p>',
+ controls:[{id:'mode',label:'Spread rule',type:'select',value:'sir',options:[['sir','Simple contagion (each tie can pass it)'],['thr','Threshold (needs several neighbours)']],reset:true},
+  {id:'deg',label:'Average ties per person',min:2,max:12,step:1,value:6,fmt:function(v){return v;},reset:true},
+  {id:'seeds',label:'People who start with it',min:1,max:12,step:1,value:3,fmt:function(v){return v;},reset:true},
+  {id:'beta',label:'Transmission β',min:0,max:.6,step:.01,value:.12,fmt:f2},
+  {id:'gamma',label:'Recovery γ',min:0,max:.5,step:.01,value:.1,fmt:f2},
+  {id:'theta',label:'Threshold θ (threshold rule)',min:.05,max:.6,step:.01,value:.2,fmt:pct}],
+ canvases:[{key:'net',ratio:.75,label:'150 simulated people and their ties',legend:[['ring','muted','not reached'],['dot','neg','feeling it now'],['dot','pos','settled']]},
+  {key:'curves',ratio:.75,label:'Shares over time',legend:[['line','muted','not reached'],['line','neg','feeling it now'],['line','pos','settled']]}],
+ spf:.25,
+ init:function(m){var N=150;m.G=makeGraph(m.rng,N,m.p.deg);m.st=new Array(N).fill(0);var order=[];for(var i=0;i<N;i++)order.push(i);for(i=N-1;i>0;i--){var j=Math.floor(m.rng()*(i+1)),t=order[i];order[i]=order[j];order[j]=t;}
+   for(i=0;i<(m.p.seeds|0);i++)m.st[order[i]]=1;m.hist=[];this.rec(m);m.peak=0;},
+ rec:function(m){var c=[0,0,0];m.st.forEach(function(s){c[s]++;});var N=m.st.length;m.hist.push([m.hist.length,c[0]/N,c[1]/N,c[2]/N]);m.peak=Math.max(m.peak||0,c[1]/N);},
+ step:function(m){var N=m.st.length,adj=m.G.adj,nw=m.st.slice(),i;for(i=0;i<N;i++){if(m.st[i]!==0)continue;
+     if(m.p.mode==='sir'){var inf=0;adj[i].forEach(function(j){if(m.st[j]===1)inf++;});if(inf&&m.rng()<1-Math.pow(1-m.p.beta,inf))nw[i]=1;}
+     else{var r=0;adj[i].forEach(function(j){if(m.st[j]>0)r++;});if(adj[i].length&&r/adj[i].length>=m.p.theta&&m.st.some(function(){return true;})&&adj[i].some(function(j){return m.st[j]===1;}))nw[i]=1;}}
+   for(i=0;i<N;i++)if(m.st[i]===1&&m.rng()<m.p.gamma)nw[i]=2;m.st=nw;this.rec(m);if(!m.st.some(function(s){return s===1;})||m.t>500)m.done=true;},
+ draw:function(m){var p=m.plots.net,k=p.k,c=p.ctx,XY=netXY(p,m.G.P,12);drawEdges(p,XY,m.G.E,k.rule,.55,1);
+   m.st.forEach(function(s,i){c.beginPath();c.arc(XY[i][0],XY[i][1],s===1?4.6:3.6,0,6.2832);if(s===0){c.fillStyle=k.panel;c.fill();c.strokeStyle=k.muted;c.lineWidth=1.2;c.stroke();}else{c.fillStyle=s===1?k.neg:k.pos;c.fill();}});
+   var q=m.plots.curves,H=m.hist;q.frame(0,Math.max(60,H.length-1),0,1,{xl:'step',yl:'share of people',yt:[0,.25,.5,.75,1],yfmt:function(v){return Math.round(v*100)+'%';}});q.clip();
+   q.line(H.map(function(r){return[r[0],r[1]];}),k.muted,1.8);q.line(H.map(function(r){return[r[0],r[2]];}),k.neg,2.2);q.line(H.map(function(r){return[r[0],r[3]];}),k.pos,2.2);q.unclip();},
+ read:function(m){var r=m.hist[m.hist.length-1];return[['Feeling it now',pct1(r[2])],['Ever reached',pct1(r[2]+r[3])],['Peak',pct1(m.peak)],['Mean ties',m.G.meanDeg.toFixed(1)]];}
+});
+
+/* XI. Influence maximisation */
+def({id:'influence',group:'C',title:'Influence maximisation',short:'Which k starting people spread something furthest in an independent cascade.',
+ what:'<p>In the independent cascade model, each newly reached person gets one chance to pass something to each neighbour, with probability p. The influence-maximisation problem asks which k starting people reach the most.</p><p>Compare picking at random, picking the best-connected, and greedy selection that adds whoever raises the expected reach most.</p>',
+ math:'reach(S) = E[ number activated | seeds S ]\nevery new activation u tries each neighbour v once, P = p\ngreedy: S ← S ∪ argmaxᵥ [reach(S∪{v}) − reach(S)]\nguarantee: reach(S_greedy) ≥ (1 − 1/e) · optimum ≈ 0.63 · optimum',
+ evid:'<p>Kempe, Kleinberg &amp; Tardos (2003) proved that choosing the best k seeds is NP-hard, but greedy selection is guaranteed at least about 63% (1 − 1/e) of the best expected reach, because reach is submodular.</p><p>On real platforms large cascades are rare and hard to predict. Bakshy et al. (2011) found that reaching many ordinary users was often more cost-effective than targeting "influentials", echoing Watts &amp; Dodds (2007).</p>',
+ learn:'<p>Skyrule uses this maths in reverse: to see who a sky event may touch first so they can prepare. Choosing seeds to push something through a group is not a product feature.</p>',
+ controls:[{id:'k',label:'Starting people k',min:1,max:8,step:1,value:3,fmt:function(v){return v;},reset:true},
+  {id:'prob',label:'Pass-on probability p',min:.02,max:.4,step:.01,value:.12,fmt:f2,reset:true},
+  {id:'deg',label:'Average ties per person',min:2,max:10,step:1,value:4,fmt:function(v){return v;},reset:true},
+  {id:'show',label:'Show cascades from',type:'select',value:'greedy',options:[['greedy','Greedy choice'],['degree','Best-connected'],['random','Random choice']]}],
+ canvases:[{key:'net',ratio:.75,label:'Latest cascade for the chosen strategy',legend:[['ring','ink','starting people'],['dot','pos','reached'],['line','pos','tie that passed it on']]},
+  {key:'bars',ratio:.75,label:'Mean reach by strategy',legend:[['area','pos','mean reach'],['line','ink','95% interval']]}],
+ spf:.5,
+ init:function(m){var N=80,G=makeGraph(m.rng,N,m.p.deg),K=m.p.k|0,i;m.G=G;var ids=[];for(i=0;i<N;i++)ids.push(i);
+   for(i=N-1;i>0;i--){var j=Math.floor(m.rng()*(i+1)),t=ids[i];ids[i]=ids[j];ids[j]=t;}var rnd=ids.slice(0,K);
+   var deg=ids.slice().sort(function(a,b){return G.adj[b].length-G.adj[a].length||a-b;}).slice(0,K);
+   var R=60,live=[];for(var r=0;r<R;r++){live.push(G.adj.map(function(nb){return nb.filter(function(){return m.rng()<m.p.prob;});}));}
+   var reached=[];for(r=0;r<R;r++)reached.push(new Uint8Array(N));var gr=[];
+   for(var s=0;s<K;s++){var best=-1,bv=-1;for(var v=0;v<N;v++){if(gr.indexOf(v)>=0)continue;var gain=0;for(r=0;r<R;r++){if(reached[r][v])continue;var seen=new Uint8Array(N),st=[v];seen[v]=1;while(st.length){var u=st.pop();gain++;var L=live[r][u];for(var q=0;q<L.length;q++){var w=L[q];if(!seen[w]&&!reached[r][w]){seen[w]=1;st.push(w);}}}}if(gain>bv){bv=gain;best=v;}}
+     gr.push(best);for(r=0;r<R;r++){var st2=[best];if(!reached[r][best]){reached[r][best]=1;while(st2.length){var u2=st2.pop();live[r][u2].forEach(function(w){if(!reached[r][w]){reached[r][w]=1;st2.push(w);}});}}}}
+   m.seeds={random:rnd,degree:deg,greedy:gr};m.stat={random:[0,0,0],degree:[0,0,0],greedy:[0,0,0]};m.last={};this.step(m);},
+ cascade:function(m,seeds){var N=m.G.P.length,act=new Uint8Array(N),fr=seeds.slice(),used=[];seeds.forEach(function(s){act[s]=1;});
+   while(fr.length){var nf=[];fr.forEach(function(u){m.G.adj[u].forEach(function(v){if(!act[v]&&m.rng()<m.p.prob){act[v]=1;nf.push(v);used.push([u,v]);}});});fr=nf;}var n=0;for(var i=0;i<N;i++)n+=act[i];return{act:act,used:used,n:n};},
+ step:function(m){var self=this;['random','degree','greedy'].forEach(function(s){var c=self.cascade(m,m.seeds[s]);m.last[s]=c;var st=m.stat[s];st[0]++;st[1]+=c.n;st[2]+=c.n*c.n;});if(m.stat.greedy[0]>=3000)m.done=true;},
+ draw:function(m){var p=m.plots.net,k=p.k,c=p.ctx,XY=netXY(p,m.G.P,14),L=m.last[m.p.show],S=m.seeds[m.p.show];drawEdges(p,XY,m.G.E,k.rule,.5,1);
+   c.save();c.strokeStyle=k.pos;c.lineWidth=2.2;c.beginPath();L.used.forEach(function(e){c.moveTo(XY[e[0]][0],XY[e[0]][1]);c.lineTo(XY[e[1]][0],XY[e[1]][1]);});c.stroke();c.restore();
+   for(var i=0;i<XY.length;i++){c.beginPath();c.arc(XY[i][0],XY[i][1],4,0,6.2832);if(L.act[i]){c.fillStyle=k.pos;c.fill();}else{c.fillStyle=k.panel;c.fill();c.strokeStyle=k.muted;c.lineWidth=1.1;c.stroke();}}
+   S.forEach(function(s){c.beginPath();c.arc(XY[s][0],XY[s][1],8.5,0,6.2832);c.strokeStyle=k.ink;c.lineWidth=2.2;c.stroke();});
+   var q=m.plots.bars,names=['random','degree','greedy'],lab={random:'Random',degree:'Best-connected',greedy:'Greedy'},vals=names.map(function(s){var st=m.stat[s],mu=st[1]/st[0],sd=Math.sqrt(Math.max(0,st[2]/st[0]-mu*mu));return[mu,1.96*sd/Math.sqrt(st[0])];});
+   var top=Math.max(4,Math.max.apply(null,vals.map(function(v){return v[0]+v[1];}))*1.2);q.frame(0,3,0,top,{xt:[],xl:'strategy',yl:'people reached (mean)'});
+   vals.forEach(function(v,i){var x0=q.X(i+.2),x1=q.X(i+.8);q.ctx.save();q.ctx.globalAlpha=.6;q.ctx.fillStyle=k.pos;q.ctx.fillRect(x0,q.Y(v[0]),x1-x0,q.Y(0)-q.Y(v[0]));q.ctx.restore();
+     q.ctx.strokeStyle=k.ink;q.ctx.lineWidth=1.4;var xc=q.X(i+.5);q.ctx.beginPath();q.ctx.moveTo(xc,q.Y(v[0]-v[1]));q.ctx.lineTo(xc,q.Y(v[0]+v[1]));q.ctx.moveTo(xc-6,q.Y(v[0]-v[1]));q.ctx.lineTo(xc+6,q.Y(v[0]-v[1]));q.ctx.moveTo(xc-6,q.Y(v[0]+v[1]));q.ctx.lineTo(xc+6,q.Y(v[0]+v[1]));q.ctx.stroke();
+     q.txt(lab[names[i]],xc,q.py1+6,{align:'center',base:'top',size:10,col:k.muted});q.txt(v[0].toFixed(1),xc,q.Y(v[0]+v[1])-8,{align:'center',size:10,wt:500});});},
+ read:function(m){var mu=function(s){return m.stat[s][1]/m.stat[s][0];};return[['Cascades each',fmtN(m.stat.greedy[0])],['Random',mu('random').toFixed(1)],['Best-connected',mu('degree').toFixed(1)],['Greedy',mu('greedy').toFixed(1)],['Greedy vs random',(mu('greedy')/mu('random')).toFixed(2)+'×']];},
+ clock:function(m){return 'cascade '+m.stat.greedy[0];}
+});
+
+/* XII. Replication simulator */
+def({id:'replication',group:'D',title:'Replication simulator',short:'Small samples and flexible analysis manufacture findings that later shrink.',
+ what:'<p>A field tests many ideas, of which only some are true. Each study has a sample size, and researchers may try several analyses and report the best one. Only significant results are published. Then each published finding is repeated once with a fixed plan.</p><p>Raise the analysis flexibility or shrink the sample and watch false positives rise and published effects swell.</p>',
+ math:'δ = d with probability π, else 0\nestₖ = δ + SE·(√0.5·z₀ + √0.5·zₖ),  k = 1…analyses,  SE = √(2/n)\npublish maxₖ estₖ if max/SE &gt; 1.96\nreplicate:  estʳ = δ + SEʳ·z,  SEʳ = √(2/(m·n))',
+ evid:'<p>The Open Science Collaboration (2015) repeated 100 psychology studies: roughly 36–39% replicated, and the effects averaged about half the original size. Camerer et al. (2018) replicated 13 of 21 social-science papers from Nature and Science, again at about half the original effect.</p><p>Simmons, Nelson &amp; Simonsohn (2011) showed that common analysis flexibility can push the false-positive rate from 5% to above 50%.</p>',
+ learn:'<p>Small samples plus flexible analysis manufacture findings. Fix the analysis plan in advance, use samples large enough for the effect you expect, and expect real effects to shrink when repeated.</p>',
+ controls:[{id:'d',label:'True effect size d (when real)',min:.05,max:1,step:.01,value:.4,fmt:f2,reset:true},
+  {id:'prior',label:'Share of tested ideas that are true π',min:0,max:1,step:.01,value:.3,fmt:pct,reset:true},
+  {id:'n',label:'Sample per group n',min:10,max:200,step:1,value:30,fmt:function(v){return v;},reset:true},
+  {id:'dof',label:'Analyses tried (researcher freedom)',min:1,max:10,step:1,value:3,fmt:function(v){return v;},reset:true},
+  {id:'mult',label:'Replication sample (× original)',min:1,max:4,step:.5,value:2,fmt:function(v){return (+v).toFixed(1)+'×';},reset:true}],
+ canvases:[{key:'scatter',ratio:.85,label:'Original against replication, published findings only',legend:[['dot','pos','real effect'],['dot','neg','no real effect'],['dash','muted','same size both times']]},
+  {key:'bars',ratio:.85,label:'What the literature looks like',legend:[['area','neg','false findings'],['area','pos','successful replications'],['area','ink','true ideas'],['dash','ink','OSC 2015 ≈ 36%']]}],
+ spf:.25,
+ init:function(m){m.S=[];},
+ step:function(m){var n=m.p.n,se=Math.sqrt(2/n),ser=Math.sqrt(2/(n*m.p.mult));for(var j=0;j<10;j++){var real=m.rng()<m.p.prior,dl=real?m.p.d:0,z0=gauss(m.rng),best=-1e9;
+   for(var a=0;a<m.p.dof;a++){var e=dl+se*(Math.SQRT1_2*z0+Math.SQRT1_2*gauss(m.rng));if(e>best)best=e;}var pub=best/se>1.96,rep=dl+ser*gauss(m.rng);m.S.push({real:real,e:best,pub:pub,r:rep,ok:rep/ser>1.96});}if(m.S.length>=1500)m.done=true;},
+ power:function(m){var x=m.p.d*Math.sqrt(m.p.n/2)-1.96;return .5*(1+erf(x/Math.SQRT2));},
+ stats:function(m){var pub=m.S.filter(function(s){return s.pub;}),fp=pub.filter(function(s){return!s.real;}).length,ok=pub.filter(function(s){return s.ok;}).length,tr=pub.filter(function(s){return s.real;});
+   return{n:m.S.length,pub:pub.length,fp:pub.length?fp/pub.length:NaN,rep:pub.length?ok/pub.length:NaN,ex:tr.length?mean(tr.map(function(s){return s.e;}))/m.p.d:NaN,tru:m.S.length?m.S.filter(function(s){return s.real;}).length/m.S.length:NaN};},
+ draw:function(m){var p=m.plots.scatter,k=p.k,pub=m.S.filter(function(s){return s.pub;}),xs=pub.map(function(s){return s.e;}),ys=pub.map(function(s){return s.r;});
+   var hi=Math.max(1,Math.ceil(Math.max.apply(null,xs.concat(ys).concat([1]))*2)/2),lo=Math.min(-.5,Math.floor(Math.min.apply(null,ys.concat([0]))*2)/2);
+   p.frame(0,hi,lo,hi,{xl:'original published effect',yl:'replication effect'});p.clip();p.hl(0,k.rule);var c=p.ctx;c.save();c.strokeStyle=k.muted;c.setLineDash([4,3]);c.beginPath();c.moveTo(p.X(0),p.Y(0));c.lineTo(p.X(hi),p.Y(hi));c.stroke();c.restore();
+   p.dots(pub.filter(function(s){return!s.real;}).map(function(s){return[s.e,s.r];}),k.neg,2.8,false,.8);p.dots(pub.filter(function(s){return s.real;}).map(function(s){return[s.e,s.r];}),k.pos,2.8,false,.8);
+   p.hl(m.p.d,k.pos,[2,4]);p.unclip();p.txt('true d',p.px1-4,p.Y(m.p.d)-8,{align:'right',size:9.5,col:k.muted});
+   var q=m.plots.bars,st=this.stats(m);q.frame(0,100,0,3,{xt:[0,25,50,75,100],yt:[],left:14,xl:'percent',xfmt:function(v){return v+'%';}});
+   var rows=[['Published findings that are false',st.fp,k.neg],['Published findings that replicate',st.rep,k.pos],['Tested ideas that were true',st.tru,k.ink]];
+   rows.forEach(function(r,i){var cy=2.5-i,v=isFinite(r[1])?r[1]*100:0;q.ctx.save();q.ctx.globalAlpha=.6;q.ctx.fillStyle=r[2];q.ctx.fillRect(q.X(0),q.Y(cy-.02),q.X(v)-q.X(0),q.Y(cy-.3)-q.Y(cy-.02));q.ctx.restore();
+     q.txt(r[0],q.X(0)+2,q.Y(cy+.22),{size:10,col:k.ink});q.txt(isFinite(r[1])?Math.round(v)+'%':'–',Math.min(q.X(v)+5,q.px1-28),q.Y(cy-.16),{size:10,wt:500,col:k.ink});});
+   q.ctx.save();q.ctx.strokeStyle=k.ink;q.ctx.setLineDash([3,3]);q.ctx.beginPath();q.ctx.moveTo(q.X(36),q.Y(1.5));q.ctx.lineTo(q.X(36),q.Y(1.18));q.ctx.stroke();q.ctx.restore();},
+ read:function(m){var st=this.stats(m);return[['Power (one analysis)',pct(this.power(m))],['Studies',String(st.n)],['Published',String(st.pub)],['False among published',pct1(st.fp),'warn'],['Replicate',pct1(st.rep)],['Exaggeration',isFinite(st.ex)?st.ex.toFixed(2)+'×':'–']];},
+ clock:function(m){return m.S.length+' studies';}
+});
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return s*y;}
+
+/* XIII. Prediction limits */
+var PL_GRID=[1,2,3,4,6,8,12,16,24,32,48];
+def({id:'prediction-limits',group:'D',title:'Prediction limits',short:'Signal plus irreducible noise: more features fit the past and predict no better.',
+ what:'<p>Each simulated outcome is a little signal from a few real features plus a lot of noise that no data can explain. Models are fitted on a training set and scored on people they have not seen.</p><p>Adding features always improves the fit to the training data, but the held-out score peaks early and then falls. No model can beat the ceiling set by the noise.</p>',
+ math:'y = Σⱼ₌₁..q β·xⱼ + ε,   β = √(R²max / q),  ε ~ N(0, 1 − R²max)\nfit OLS on the first p features (q real, the rest noise)\nheld-out R² = 1 − Σ(y − ŷ)² / Σ(y − ȳ)²  ≤  R²max (in expectation)',
+ evid:'<p>In the Fragile Families Challenge (Salganik et al. 2020), 160 teams used about 13,000 variables on 4,242 families to predict six life outcomes. The best held-out R² was roughly 0.2 for the best-predicted outcomes and near zero for others.</p><p>The best submissions were only slightly better than a simple benchmark that used four variables.</p>',
+ learn:'<p>Even with rich data, individual life outcomes stay mostly unpredictable. Skyrule can state ranges and tendencies for groups and days, and avoid verdicts on a single person.</p>',
+ controls:[{id:'r2',label:'Ceiling R²max (share that is signal)',min:0,max:.8,step:.01,value:.2,fmt:f2,reset:true},
+  {id:'n',label:'Training sample',min:60,max:1000,step:10,value:150,fmt:fmtN,reset:true},
+  {id:'q',label:'Features that carry signal',min:1,max:10,step:1,value:4,fmt:function(v){return v;},reset:true}],
+ canvases:[{key:'r2',ratio:.6,wide:true,label:'Fit against number of features',legend:[['line','muted','training R²'],['line','pos','held-out R² (mean)'],['line','pos','single draws (faint)'],['dash','neg','ceiling no model can beat']]}],
+ spf:.1,
+ init:function(m){m.reps=0;m.sTr=PL_GRID.map(function(){return 0;});m.sTe=PL_GRID.map(function(){return 0;});m.recent=[];this.step(m);},
+ gen:function(m,n){var P=48,q=m.p.q|0,b=Math.sqrt(m.p.r2/q),sn=Math.sqrt(1-m.p.r2),X=[],y=[];for(var i=0;i<n;i++){var row=new Float64Array(P),s=0;for(var j=0;j<P;j++){row[j]=gauss(m.rng);if(j<q)s+=b*row[j];}X.push(row);y.push(s+sn*gauss(m.rng));}return{X:X,y:y};},
+ step:function(m){var n=m.p.n|0,P=48,tr=this.gen(m,n),te=this.gen(m,600),i,j,l,mu=new Float64Array(P),my=mean(tr.y);
+   for(i=0;i<n;i++)for(j=0;j<P;j++)mu[j]+=tr.X[i][j]/n;var G=[],Xy=new Array(P).fill(0);for(j=0;j<P;j++)G.push(new Array(P).fill(0));
+   for(i=0;i<n;i++){var r=tr.X[i],yc=tr.y[i]-my;for(j=0;j<P;j++){var a=r[j]-mu[j];Xy[j]+=a*yc;var Gj=G[j];for(l=j;l<P;l++)Gj[l]+=a*(r[l]-mu[l]);}}
+   for(j=0;j<P;j++)for(l=0;l<j;l++)G[j][l]=G[l][j];var tey=mean(te.y),sst=0,sstr=0;te.y.forEach(function(v){sst+=(v-tey)*(v-tey);});tr.y.forEach(function(v){sstr+=(v-my)*(v-my);});
+   var cur=[];PL_GRID.forEach(function(p,gi){var A=G.slice(0,p).map(function(row,d){var rr=row.slice(0,p);rr[d]+=1e-8;return rr;}),w=solve(A,Xy.slice(0,p)),e1=0,e2=0;
+     for(i=0;i<n;i++){var f=my;for(j=0;j<p;j++)f+=w[j]*(tr.X[i][j]-mu[j]);e1+=Math.pow(tr.y[i]-f,2);}
+     for(i=0;i<te.y.length;i++){var g=my;for(j=0;j<p;j++)g+=w[j]*(te.X[i][j]-mu[j]);e2+=Math.pow(te.y[i]-g,2);}
+     var a1=1-e1/sstr,a2=1-e2/sst;m.sTr[gi]+=a1;m.sTe[gi]+=a2;cur.push([p,a2]);});
+   m.reps++;m.recent.push(cur);if(m.recent.length>10)m.recent.shift();if(m.reps>=300)m.done=true;},
+ draw:function(m){var p=m.plots.r2,k=p.k,R=m.reps;p.frame(0,50,-.4,1,{xl:'number of features in the model',yl:'R²',xt:[0,10,20,30,40,50],yt:[-.4,-.2,0,.2,.4,.6,.8,1]});p.clip();p.hl(0,k.rule);
+   m.recent.forEach(function(c){p.line(c,k.pos,1,null,.22);});p.line(PL_GRID.map(function(x,i){return[x,m.sTr[i]/R];}),k.muted,2);p.line(PL_GRID.map(function(x,i){return[x,m.sTe[i]/R];}),k.pos,2.6);
+   p.dots(PL_GRID.map(function(x,i){return[x,m.sTe[i]/R];}),k.pos,3);p.hl(m.p.r2,k.neg,[6,4],1.6);p.unclip();p.txt('ceiling '+m.p.r2.toFixed(2),p.px1-4,p.Y(m.p.r2)-9,{align:'right',size:10,col:k.neg,halo:true});},
+ read:function(m){var R=m.reps,bi=0;for(var i=1;i<PL_GRID.length;i++)if(m.sTe[i]>m.sTe[bi])bi=i;return[['Repeats',String(R)],['Best held-out R²',f2(m.sTe[bi]/R)],['Best at features',String(PL_GRID[bi])],['Training R² at 48',f2(m.sTr[PL_GRID.length-1]/R)],['Held-out at 48',f2(m.sTe[PL_GRID.length-1]/R),'warn'],['Ceiling',f2(m.p.r2)]];},
+ clock:function(m){return m.reps+' repeats';}
+});
+
+/* ---------- build the views ---------- */
+var viewsEl=document.getElementById('views'),closingEl=document.getElementById('view-closing');
+function sw(kind,col,txt){var cls=kind==='line'?'sw':'sw '+kind;return '<span class="lg"><span class="'+cls+'" style="color:var(--'+col+')"></span>'+txt+'</span>';}
+function ctlHTML(m,c){var id=m.id+'-'+c.id;
+  if(c.type==='select')return '<div class="ctl"><label for="'+id+'">'+c.label+'</label><select id="'+id+'">'+c.options.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===c.value?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+  return '<div class="ctl"><div class="ctl-row"><label for="'+id+'">'+c.label+'</label><output id="'+id+'-out" for="'+id+'">'+(c.fmt?c.fmt(c.value):c.value)+'</output></div><input type="range" id="'+id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.value+'"></div>';}
+MODELS.forEach(function(m,idx){
+  m.num=ROMAN[idx];m.p={};m.controls.forEach(function(c){m.p[c.id]=c.value;});m.seed=1000+idx*37;m.t=0;m.running=false;if(m.setup)m.setup(m);
+  var prev=idx>0?MODELS[idx-1]:null,next=idx<MODELS.length-1?MODELS[idx+1]:null;
+  var sec=document.createElement('section');sec.className='view';sec.id='view-'+m.id;sec.hidden=true;sec.setAttribute('aria-labelledby',m.id+'-title');
+  var figs=m.canvases.map(function(cv){return '<figure class="'+(cv.wide?'wide':'')+'"><canvas id="'+m.id+'-cv-'+cv.key+'" style="aspect-ratio:'+(1/cv.ratio).toFixed(4)+'" role="img" aria-label="'+cv.label+'"></canvas><figcaption class="legend">'+cv.legend.map(function(l){return sw(l[0],l[1],l[2]);}).join('')+'</figcaption></figure>';}).join('');
+  sec.innerHTML='<nav class="crumbs" aria-label="Plate navigation"><a href="#overview">&larr; Index of plates</a><span class="pn">'+(prev?'<a href="#'+prev.id+'">&larr; Plate '+ROMAN[idx-1]+'</a>':'')+(next?'<a href="#'+next.id+'">Plate '+ROMAN[idx+1]+' &rarr;</a>':'<a href="#closing">Conclusions &rarr;</a>')+'</span></nav>'+
+   '<div class="plate-head"><p class="eyebrow">Plate '+m.num+' &middot; '+m.group+'. '+GROUPS[m.group]+'</p><h2 id="'+m.id+'-title">'+m.title+'</h2></div>'+
+   '<div class="plate-grid"><div class="txt what"><h3>What it is</h3>'+m.what+'</div><div class="txt math"><h3>The maths</h3><pre class="formula">'+m.math+'</pre></div>'+
+   '<div class="inst" role="group" aria-label="Live simulation"><div class="inst-top"><span>The live simulation<span class="status" id="'+m.id+'-status">paused</span></span><span class="clock" id="'+m.id+'-clock"></span></div>'+
+   '<div class="figs">'+figs+'</div><dl class="ro" id="'+m.id+'-ro" aria-live="off"></dl>'+(m.extra||m.actions?'<div class="extra" id="'+m.id+'-extra"></div>':'')+
+   '<div class="ctls">'+m.controls.map(function(c){return ctlHTML(m,c);}).join('')+'</div>'+
+   '<div class="btns"><button class="btn primary" type="button" id="'+m.id+'-run" aria-pressed="false">Run</button><button class="btn" type="button" id="'+m.id+'-pause">Pause</button><button class="btn" type="button" id="'+m.id+'-step">Step</button><button class="btn quiet" type="button" id="'+m.id+'-reset">Reset</button><label class="seed" for="'+m.id+'-seed">Seed <input type="number" id="'+m.id+'-seed" min="1" max="99999999" step="1" value="'+m.seed+'"></label></div></div>'+
+   '<div class="txt evid"><h3>What the evidence says</h3>'+m.evid+'</div><div class="txt learn"><h3>What Skyrule can learn</h3>'+m.learn+'</div></div>'+
+   '<nav class="pager" aria-label="Pages">'+(prev?'<a href="#'+prev.id+'">&larr; Plate '+ROMAN[idx-1]+' &middot; '+prev.title+'</a>':'<a href="#overview">&larr; Index of plates</a>')+(next?'<a href="#'+next.id+'">Plate '+ROMAN[idx+1]+' &middot; '+next.title+' &rarr;</a>':'<a href="#closing">What this means for Skyrule &rarr;</a>')+'</nav>';
+  viewsEl.insertBefore(sec,closingEl);m.sec=sec;
+  m.plots={};m.canvases.forEach(function(cv){m.plots[cv.key]=new Plot(document.getElementById(m.id+'-cv-'+cv.key));});
+  m.roEl=document.getElementById(m.id+'-ro');m.clockEl=document.getElementById(m.id+'-clock');m.statusEl=document.getElementById(m.id+'-status');
+  var api={draw:function(){draw(m);},set:function(id,v){setParam(m,id,v);}};m.api=api;
+  m.controls.forEach(function(c){var el=document.getElementById(m.id+'-'+c.id);el.addEventListener(c.type==='select'?'change':'input',function(){var v=c.type==='select'?el.value:parseFloat(el.value);m.p[c.id]=v;
+    var o=document.getElementById(m.id+'-'+c.id+'-out');if(o)o.textContent=c.fmt?c.fmt(v):v;if(c.reset)reset(m);else{if(m.onParam)m.onParam(m,c.id);draw(m);}});});
+  if(m.extra||m.actions){var ex=document.getElementById(m.id+'-extra');if(m.extra)m.extra(m,ex,api);
+    if(m.actions){var bw=document.createElement('div');bw.className='extra-btns';m.actions.forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.id=m.id+'-'+a.id;b.textContent=a.label;b.addEventListener('click',function(){a.fn(m);draw(m);});bw.appendChild(b);});ex.appendChild(bw);}}
+  document.getElementById(m.id+'-run').addEventListener('click',function(){if(m.done)reset(m);m.running=true;updRun(m);});
+  document.getElementById(m.id+'-pause').addEventListener('click',function(){m.running=false;updRun(m);});
+  document.getElementById(m.id+'-step').addEventListener('click',function(){m.running=false;if(!m.done)doStep(m);updRun(m);draw(m);});
+  document.getElementById(m.id+'-reset').addEventListener('click',function(){reset(m);});
+  var seedEl=document.getElementById(m.id+'-seed');seedEl.addEventListener('change',function(){var v=parseInt(seedEl.value,10);if(!isFinite(v)||v<1){v=1;seedEl.value=1;}m.seed=v;reset(m);});
+});
+/* overview index */
+(function(){var html='';['A','B','C','D'].forEach(function(g){html+='<div class="group"><h3><b>'+g+'.</b> '+GROUPS[g]+'</h3><ul>';MODELS.forEach(function(m){if(m.group!==g)return;html+='<li><a href="#'+m.id+'" id="idx-'+m.id+'"><span class="num">'+m.num+'</span><span class="t">'+m.title+'</span><span class="d">'+m.short+'</span></a></li>';});html+='</ul></div>';});document.getElementById('index').innerHTML=html;})();
+
+function setParam(m,id,v){m.p[id]=v;var el=document.getElementById(m.id+'-'+id);if(el)el.value=v;var c=m.controls.filter(function(c){return c.id===id;})[0],o=document.getElementById(m.id+'-'+id+'-out');if(o&&c)o.textContent=c.fmt?c.fmt(v):v;}
+function reset(m){m.rng=mulberry32(m.seed>>>0);m.t=0;m.done=false;m.init(m);m.inited=true;updRun(m);draw(m);}
+function doStep(m){m.step(m,m.api);m.t++;}
+function updRun(m){var r=document.getElementById(m.id+'-run');r.setAttribute('aria-pressed',m.running?'true':'false');m.statusEl.textContent=m.done?'finished':m.running?'running':'paused';m.statusEl.className='status'+(m.running?' on':'');}
+function draw(m){if(m.sec.hidden||!m.inited)return;for(var key in m.plots){if(!m.plots[key].begin())return;}m.draw(m);
+  m.roEl.innerHTML=(m.read?m.read(m):[]).map(function(r){return '<div><dt>'+r[0]+'</dt><dd'+(r[2]?' class="'+r[2]+'"':'')+'>'+r[1]+'</dd></div>';}).join('');
+  m.clockEl.textContent=m.clock?m.clock(m):'step '+m.t;}
+
+/* ---------- overview hero: dials under one sky ---------- */
+var hero={pl:new Plot(document.getElementById('hero-cv')),time:1.3,chi:(function(){var r=mulberry32(42),a=[];for(var i=0;i<40;i++){var s=r()<.35?-1:1;a.push(s*(.35+.9*r()));}return a;})()};
+function drawHero(){var p=hero.pl;if(document.getElementById('view-overview').hidden||!p.begin())return;var k=p.k,c=p.ctx,w=p.w,h=p.h,t=hero.time,hv=Math.sin(t*.8);
+  c.strokeStyle=k.rule;c.lineWidth=1;c.beginPath();for(var x=0;x<=w;x+=4){var y=h*.2+h*.07*Math.sin(x/w*Math.PI*3-t*.8);if(x===0)c.moveTo(x,y);else c.lineTo(x,y);}c.stroke();
+  p.txt('sky  h(t) = '+sgn2(hv),12,h*.08+4,{size:10,col:k.muted});
+  var n=clamp(Math.round(w/46),7,18),gap=w/n,r=Math.min(gap*.36,h*.2);
+  for(var i=0;i<n;i++){var cx=gap*(i+.5),cy=h*.62,chi=hero.chi[i],a=-Math.PI/2+chi*hv*1.15;c.strokeStyle=k.rule;c.lineWidth=1;c.beginPath();c.arc(cx,cy,r,0,6.2832);c.stroke();
+    for(var tk=0;tk<8;tk++){var b=tk*Math.PI/4;c.beginPath();c.moveTo(cx+Math.cos(b)*r*.82,cy+Math.sin(b)*r*.82);c.lineTo(cx+Math.cos(b)*r,cy+Math.sin(b)*r);c.stroke();}
+    c.strokeStyle=chi>0?k.pos:k.neg;c.lineWidth=2;c.beginPath();c.moveTo(cx-Math.cos(a)*r*.3,cy-Math.sin(a)*r*.3);c.lineTo(cx+Math.cos(a)*r*.86,cy+Math.sin(a)*r*.86);c.stroke();
+    c.fillStyle=k.ink;c.beginPath();c.arc(cx,cy,1.8,0,6.2832);c.fill();
+    p.txt((chi>0?'+':'−')+Math.abs(chi).toFixed(1),cx,cy+r+11,{align:'center',size:9,col:k.muted});}}
+
+/* ---------- routing and the loop ---------- */
+var active=null,acc=0,overviewOn=false;
+function route(){var name=(location.hash||'').replace(/^#/,'');var m=MODELS.filter(function(x){return x.id===name;})[0];
+  document.getElementById('view-overview').hidden=!!m||name==='closing';closingEl.hidden=name!=='closing';MODELS.forEach(function(x){x.sec.hidden=x!==m;});
+  if(active&&active!==m){active.running=false;updRun(active);}active=m||null;overviewOn=!m&&name!=='closing';
+  if(m){if(!m.inited)reset(m);m.running=!RM.matches&&!m.done;updRun(m);draw(m);}
+  if(overviewOn)drawHero();}
+window.addEventListener('hashchange',function(){route();window.scrollTo(0,0);});
+function frame(){if(active&&active.running){acc+=active.spf||1;var n=0;while(acc>=1&&n<40){doStep(active);acc-=1;n++;if(active.done){active.running=false;updRun(active);break;}}if(n)draw(active);}
+  if(overviewOn&&!RM.matches){hero.time+=.016;drawHero();}requestAnimationFrame(frame);}
+function redrawAll(){if(active)draw(active);if(overviewOn)drawHero();}
+if('ResizeObserver' in window){var ro=new ResizeObserver(function(){redrawAll();});document.querySelectorAll('canvas').forEach(function(c){ro.observe(c);});}else window.addEventListener('resize',redrawAll);
+var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+RM.addEventListener&&RM.addEventListener('change',function(){if(RM.matches&&active){active.running=false;updRun(active);}});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redrawAll);
+route();requestAnimationFrame(frame);
+window.__modelLab={models:MODELS,reset:reset,step:function(id,n){var m=MODELS.filter(function(x){return x.id===id;})[0];for(var i=0;i<(n||1)&&!m.done;i++)doStep(m);draw(m);return m.t;}};
+})();
+</script>
